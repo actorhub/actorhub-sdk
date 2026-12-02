@@ -283,6 +283,6 @@ built packages attached and its notes.
 
 ## Support
 
-partners@actorhub.ai. Include the request id of the call, the time and what you expected.
+shilo@actorhub.ai. Include the request id of the call, the time and what you expected.
 
 Proprietary: licensed only to approved ACTORHUB partners, not for redistribution. See [LICENSE](LICENSE).

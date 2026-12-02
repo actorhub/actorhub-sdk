@@ -40,4 +40,4 @@ SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 
 ## Support
 
-partners@actorhub.ai. Include the request id of the call, the time and what you expected.
+shilo@actorhub.ai. Include the request id of the call, the time and what you expected.

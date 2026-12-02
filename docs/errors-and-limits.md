@@ -81,4 +81,4 @@ Errors come back as JSON with a stable `code` you can branch on and a human mess
 
 ## Support
 
-partners@actorhub.ai. Include the request id of the call, the time and what you expected.
+shilo@actorhub.ai. Include the request id of the call, the time and what you expected.
