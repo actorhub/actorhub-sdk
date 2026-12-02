@@ -176,7 +176,7 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 
 ```bash
 # The built packages are attached to each release of the repository
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+gh release download v0.8.0 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
 npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
 npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
@@ -189,7 +189,7 @@ pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Pytho
 
 ```bash
 gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.0#subdirectory=python"
 ```
 
 The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open

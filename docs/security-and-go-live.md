@@ -35,7 +35,7 @@ SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 ## Versioning
 
 - **API.** Versioned in the path (`/api/v1`). Within v1, changes are additive: new fields, new events, new optional parameters. Ignore fields you do not know. A breaking change gets a new version and notice in advance.
-- **SDK.** Semantic versioning. Each release is a tagged GitHub Release in https://github.com/actorhubai/actorhub-sdk, with its changes and the built packages attached. Watch the repository (Watch, Custom, Releases), or let Dependabot or Renovate open the update. Your webhook endpoint also receives `sdk.released`, and the SDK warns once when a newer version exists.
+- **SDK.** Semantic versioning. Each release is a tagged GitHub Release in https://github.com/actorhub/actorhub-sdk, with its changes and the built packages attached. Watch the repository (Watch, Custom, Releases), or let Dependabot or Renovate open the update. Your webhook endpoint also receives `sdk.released`, and the SDK warns once when a newer version exists.
 - **Docs.** This folder is the reference. It is regenerated from ACTORHUB's own source on every release and whenever the docs change, so what you read here is current.
 
 ## Support

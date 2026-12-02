@@ -4,11 +4,11 @@ SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 
 ## Install
 
-The SDK is private. It lives in https://github.com/actorhubai/actorhub-sdk: the source, one tag and release per version with the built packages attached, and this reference as Markdown in docs/. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
+The SDK is private. It lives in https://github.com/actorhub/actorhub-sdk: the source, one tag and release per version with the built packages attached, and this reference as Markdown in docs/. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
 
 ```bash
 # The built packages are attached to each release of the repository
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+gh release download v0.8.0 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
 npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
 npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
@@ -20,19 +20,19 @@ gh must be signed in to an account that was given access to the repository (gh a
 
 ```bash
 gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.0#subdirectory=python"
 ```
 
 ## The integration, as a checklist
 
 ## 1. Inspect the repo and install the private packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
-- The packages live in the private repository https://github.com/actorhubai/actorhub-sdk. Check that this machine can read it (gh auth status, or git ls-remote https://github.com/actorhubai/actorhub-sdk.git); if it cannot, ask the developer for access and stop.
+- The packages live in the private repository https://github.com/actorhub/actorhub-sdk. Check that this machine can read it (gh auth status, or git ls-remote https://github.com/actorhub/actorhub-sdk.git); if it cannot, ask the developer for access and stop.
 - Install only what this project needs, pinned to 0.8.0:
 
 ```bash
 # The built packages are attached to each release of the repository
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+gh release download v0.8.0 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
 npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
 npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
@@ -44,7 +44,7 @@ pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Pytho
 
 ```bash
 gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.0#subdirectory=python"
 ```
 
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.

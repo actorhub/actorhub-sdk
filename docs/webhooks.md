@@ -940,7 +940,7 @@ We published a new version of the SDK. Sent to every subscription of your accoun
     "minimum": "0.7.0",
     "notes": ["The packages have new names, nothing else changed."],
     "packages": { "npm": "@actorhubai/platform-sdk", "pip": "actorhub-platform", "embed": "@actorhubai/embed" },
-    "install": "https://github.com/actorhubai/actorhub-sdk/releases/tag/v0.8.0"
+    "install": "https://github.com/actorhub/actorhub-sdk/releases/tag/v0.8.0"
   }
 }
 ```
