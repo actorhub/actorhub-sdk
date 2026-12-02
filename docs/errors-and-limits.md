@@ -2,6 +2,19 @@
 
 SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
+Errors come back as JSON with a stable `code` you can branch on and a human message. Branch on the code, never on the message text.
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "region_blocked",
+    "message": "This person does not license use in: IL.",
+    "details": null
+  }
+}
+```
+
 ## Errors
 
 | Status | Code | Meaning | What to do |
@@ -59,6 +72,12 @@ SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 | Webhook delivery | 30 second timeout, up to 6 attempts | Attempts: at once, then after 1 minute, 5 minutes, 30 minutes, 2 hours and 24 hours. |
 | Audit events page | 1 to 1000 events, default 100 | The default window is the last 24 hours. |
 | Consent checks per key | 10 per second and 1000 per day (free), 100 per second and 100000 per day (pro), 1000 per second and no daily limit (enterprise) | Reported by GET /consent/status. |
+
+## Idempotency, retries and timeouts
+
+- **Idempotency.** Calls that spend money accept an `Idempotency-Key` header. Send one unique value per intended purchase and reuse it on every retry of that purchase: the retry returns the original result instead of charging again. The server SDKs generate and reuse the key for you.
+- **Retries.** Retry on network errors, `429` and `5xx` with backoff. Never retry a paid call without its original `Idempotency-Key`. Do not retry `4xx` other than `429`: the request itself has to change. `409 demo_mode` in test mode is an answer, not a failure.
+- **Timeouts.** Set a client timeout of at least 30 seconds on calls that create things. Creation jobs are asynchronous: start the job, then poll it or wait for its webhook.
 
 ## Support
 

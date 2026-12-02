@@ -210,6 +210,25 @@ actorhub = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
 
 [docs/getting-started.md](docs/getting-started.md) walks through the whole integration.
 
+## Documentation
+
+Everything is in [docs/](docs/README.md), regenerated from ACTORHUB's own source on every release
+and whenever the docs change. This repository is the one place to read them.
+
+| File | What is in it |
+|---|---|
+| [architecture.md](docs/architecture.md) | How the pieces fit, who is responsible for what, and how a user of yours joins as talent with no sign-up form |
+| [accounts-keys-and-test-mode.md](docs/accounts-keys-and-test-mode.md) | Opening your account, creating the API key, every credential, test mode and live |
+| [getting-started.md](docs/getting-started.md) | Install and the integration step by step |
+| [embedded-screens.md](docs/embedded-screens.md) | Every screen, its events, mounting, CSP and permissions, your team's roles |
+| [webhooks.md](docs/webhooks.md) | Signing, a test vector, every event with its payload |
+| [api-reference.md](docs/api-reference.md) | Every REST call with fields, errors and examples |
+| [errors-and-limits.md](docs/errors-and-limits.md) | Error codes, rate limits, idempotency and retries |
+| [security-and-go-live.md](docs/security-and-go-live.md) | Security and data, the go-live checklist, versioning |
+
+**Working with a coding agent** (Claude Code, Cursor, Copilot): point it at this repository. Each
+package carries an `AGENTS.md` checklist, and `docs/` is the reference it follows.
+
 ## Repository layout
 
 | Path | What it is |
@@ -224,10 +243,14 @@ Cursor, Copilot).
 
 ## Keys, test mode and going live
 
+- **You create the key, on your own account.** Open an ACTORHUB account with an address your team
+  shares, tell us that address, and once it is approved create the key at
+  https://actorhub.ai/settings?tab=developer (Settings, Developer, "Platform key"). It is shown
+  once. ACTORHUB never sees it and never sends a key by email or chat.
 - **The API key is a server secret.** Keep it in an environment variable on your server. Never
   send it to a browser, a client bundle or a log. Calls that carry a browser `Origin` header are
   refused.
-- **The key ACTORHUB issues you is a partner key.** The Platform Kit calls (sessions, licences,
+- **The key your approved account creates is a partner key.** The Platform Kit calls (sessions, licences,
   revenue, shop links) need it; an ordinary account key answers `403`.
 - **Test mode** reads the real catalogue and prices and writes nothing that costs money. Paid
   calls answer `409 demo_mode` (a `ConflictError` in the SDK: expected, do not retry). Webhook

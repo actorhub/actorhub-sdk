@@ -162,3 +162,53 @@ Demo/test mode only: the agency walkthrough was finished. Nothing is saved.
 { "source": "platform-embed", "type": "agency.signed_up", "test": true }
 ```
 
+
+## Mounting the screens
+
+React:
+
+```tsx
+import { ActorHubEmbed } from '@actorhubai/embed/react'
+
+<ActorHubEmbed url={url} className="w-full" onEvent={(e) => console.log(e.type, e)} />
+```
+
+Any page:
+
+```js
+import { mount } from '@actorhubai/embed'
+
+const { url } = await fetch('/api/actorhub/session').then((r) => r.json())
+const frame = mount(document.getElementById('actorhub'), { url, onEvent: console.log })
+// frame.setUrl(newUrl) after minting a new session, frame.destroy() to remove it
+```
+
+Hosted, so fixes reach you without a release:
+
+```js
+import { loadHostedEmbed } from '@actorhubai/embed/hosted'
+
+const { mount } = await loadHostedEmbed() // the same mount, from https://actorhub.ai/embed/v1.js
+mount(document.getElementById('actorhub'), { url, onEvent: console.log })
+```
+
+- **Hosted or bundled is your choice.** The hosted `mount` is served by us, so a fix reaches your page within minutes and `v1` never changes its contract. It runs a script from actorhub.ai in your page, so add `https://actorhub.ai` to `script-src`. The bundled `mount` is the same code, fixed at the version you installed.
+- **Your own iframe.** The package creates the iframe with `allow="payment; clipboard-write; camera; microphone"` and no sandbox, accepts messages only from `https://actorhub.ai` and only from that frame, and keeps the frame as tall as its content. If you write your own `<iframe>`, do the same three things.
+- **Content-Security-Policy.** Allow `frame-src https://actorhub.ai`.
+- **Permissions-Policy.** If you send that header, allow `camera=(self "https://actorhub.ai"), microphone=(self "https://actorhub.ai")`: the talent signup's live selfie needs the camera inside the frame. Without it the selfie step shows "Permission denied".
+- **Payments.** `allow="payment"` is required for Apple Pay and Google Pay. Card payment works without it.
+- **Framing origins.** Only the origins you registered may frame the screens: https only, except `http://localhost` for development; `*.` covers subdomains; at most 10. Remove your localhost origin before launch.
+- **Expiry.** When a session expires, mint another and call `setUrl` on the mounted frame. Do not swap the session under a half-filled form (checkout, sign-up): renew when the person moves on.
+- **Width.** The screens are responsive and follow the width you give the frame. On a phone, give them the full width of the screen: a bordered box around them costs a tenth of a narrow display.
+- **Language.** `locale: 'en'` or `'he'` on the session. Hebrew is right-to-left throughout.
+
+## Your team (admin sessions)
+
+On an admin session, `endUser.ref` is the staff member's id in your product, and the `team` screen gives each one a role. While the team is empty, whoever opens it is the owner and sets it up. After that, a ref that is not on the team is refused. Give admin sessions only to your own staff, checked on your server, on a route separate from the one your users call.
+
+| Role | Can |
+|---|---|
+| owner | Everything, including adding or removing owners |
+| admin | See everything; manage wallet, keys, webhooks, team (except owners) and branding |
+| finance | See everything; top up and manage the wallet |
+| viewer | See everything; change nothing |
