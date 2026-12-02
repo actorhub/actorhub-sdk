@@ -24,8 +24,8 @@ def _sent(route):
 
 
 def test_version():
-    assert SDK_VERSION == "0.7.6"
-    assert actorhub.__version__ == "0.7.6"
+    assert SDK_VERSION == "0.7.7"
+    assert actorhub.__version__ == "0.7.7"
 
 
 @respx.mock

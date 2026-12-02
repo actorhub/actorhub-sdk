@@ -1,6 +1,6 @@
 # ACTORHUB Platform SDK
 
-Version **0.7.6** (2026-12-02). Private: shared with each partner's developers, never published.
+Version **0.7.7** (2026-12-02). Private: shared with each partner's developers, never published.
 
 ## Install
 
@@ -13,14 +13,14 @@ a token with `read:packages` of a GitHub account that has access to this reposit
 ```
 
 ```bash
-npm install @actorhubai/sdk@0.7.6
-npm install @actorhubai/embed@0.7.6   # browser
+npm install @actorhubai/sdk@0.7.7
+npm install @actorhubai/embed@0.7.7   # browser
 ```
 
 Python:
 
 ```bash
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.6#subdirectory=python"
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.7#subdirectory=python"
 ```
 
 Every release also carries the built `.tgz` and `.whl` files.
@@ -39,5 +39,6 @@ Every release also carries the built `.tgz` and `.whl` files.
 
 ## This release
 
-- Tells you when a newer version exists: every API answer carries X-ActorHub-SDK-Latest, and the client warns once and calls onUpdateAvailable (Python on_update_available).
-- Your webhook endpoint receives sdk.released when we publish a version, signed like every other event.
+- Shop links: your users add a tracked link to their product in the talent's Instagram post, and she earns a commission on every sale, from a budget they prepay. Manage them with shopLinks (Python shop_links).
+- reportShopLinkSale (Python report_shop_link_sale): a store reports an order with its sales key. Shopify stores can send their order webhook instead.
+- New webhook events: promotion.approved, promotion.declined, sale.attributed, promotion.budget_low.

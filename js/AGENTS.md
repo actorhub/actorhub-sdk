@@ -6,7 +6,7 @@ content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, li
 talent signup, and an admin panel) inside this product, in its own look.
 
 This file ships inside both server SDKs: `@actorhubai/sdk` (Node/TypeScript) and `actorhub`
-(Python). Both are shown. It is written for SDK 0.7.6.
+(Python). Both are shown. It is written for SDK 0.7.7.
 
 **Source of truth.** The developer's ACTORHUB docs page, the prompt it gives you ("Copy for AI
 agent") and the `agent.md` reference it links to are the source of truth. Where this file
@@ -68,9 +68,9 @@ The developer downloads the packages from their docs page. Put them in a `vendor
 root of the project (create it if it is missing) and install from the files:
 
 ```bash
-npm install ./vendor/actorhubai-sdk-0.7.6.tgz              # server, Node 18+
-pip install ./vendor/actorhub-0.7.6-py3-none-any.whl       # server, Python 3.9+
-npm install ./vendor/actorhubai-embed-0.7.6.tgz            # browser
+npm install ./vendor/actorhubai-sdk-0.7.7.tgz              # server, Node 18+
+pip install ./vendor/actorhub-0.7.7-py3-none-any.whl       # server, Python 3.9+
+npm install ./vendor/actorhubai-embed-0.7.7.tgz            # browser
 ```
 
 Use the exact file names in `vendor/`. If a file you need is not there, ask the developer to

@@ -676,6 +676,44 @@ class PlatformLicenseIdentity(_Open):
     photo: Optional[str] = None
 
 
+class ShopLink(_Open):
+    """A shop link (0.7.7): her post links the product and she earns a
+    commission per sale, from a budget the buyer prepays. state:
+    awaiting_talent, live, awaiting_budget, declined or ended."""
+    id: str
+    license_id: Optional[str] = None
+    identity_id: Optional[str] = None
+    state: str
+    product_title: Optional[str] = None
+    product_url: Optional[str] = None
+    brand: Optional[str] = None
+    code: Optional[str] = None
+    tracked_url: Optional[str] = None
+    commission_pct: Optional[float] = None
+    platform_pct: Optional[float] = None
+    clicks: int = 0
+    sales: int = 0
+    sales_waiting_for_budget: int = 0
+    sales_usd: float = 0.0
+    commission_paid_usd: float = 0.0
+    budget_usd: float = 0.0
+    budget_spent_usd: float = 0.0
+    budget_remaining_usd: float = 0.0
+    refund_due_usd: float = 0.0
+    approved_at: Optional[str] = None
+    ended_at: Optional[str] = None
+
+
+class SalesKey(_Open):
+    """A key a store reports its sales with. ``key`` is set only when created."""
+    id: str
+    hint: str
+    key: Optional[str] = None
+    shopify: bool = False
+    created_at: Optional[str] = None
+    last_used_at: Optional[str] = None
+
+
 class PlatformLicense(_Open):
     """A licence the platform's account holds. status: active, pending,
     expired or revoked."""

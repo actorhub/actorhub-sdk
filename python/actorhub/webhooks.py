@@ -119,6 +119,11 @@ class WebhookEvents:
     # A new version of this SDK. Sent to every subscription of your account,
     # listed or not. data: kind, version, required, minimum, notes, packages.
     SDK_RELEASED = "sdk.released"
+    # Shop links (0.7.7): the talent's answer, each sale, and a budget running low.
+    PROMOTION_APPROVED = "promotion.approved"
+    PROMOTION_DECLINED = "promotion.declined"
+    SALE_ATTRIBUTED = "sale.attributed"
+    PROMOTION_BUDGET_LOW = "promotion.budget_low"
     IDENTITY_CREATED = "identity.created"
     IDENTITY_VERIFIED = "identity.verified"
     #: Deprecated: accepted in a subscription, but ACTORHUB does not send it today.
@@ -154,6 +159,10 @@ PLATFORM_KIT_EVENTS = [
     WebhookEvents.PAYOUT_REQUESTED,
     WebhookEvents.CONSENT_REQUEST_CREATED,
     WebhookEvents.SDK_RELEASED,
+    WebhookEvents.PROMOTION_APPROVED,
+    WebhookEvents.PROMOTION_DECLINED,
+    WebhookEvents.SALE_ATTRIBUTED,
+    WebhookEvents.PROMOTION_BUDGET_LOW,
 ]
 
 

@@ -7,6 +7,12 @@
 
 import {
   ActorHubConfig,
+  ShopLink,
+  ShopLinkList,
+  ShopLinkBudgetCheckout,
+  SalesKey,
+  SalesKeyCreated,
+  ShopifyWebhookSetup,
   SdkUpdate,
   EmbedSessionRequest,
   EmbedSession,
@@ -89,7 +95,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.7.6';
+export const SDK_VERSION = '0.7.7';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {
@@ -929,6 +935,64 @@ export class ActorHub {
      */
     setOrigins: (origins: string[]): Promise<EmbedOrigins> =>
       this.request<EmbedOrigins>('PUT', '/api/v1/agent/embed/origins', { body: { origins } }),
+  };
+
+  /**
+   * Shop links (0.7.7): her post links your user's product and she earns a
+   * commission on each sale, paid from a budget your user prepays. Your users
+   * add one in the embedded checkout; here you read and manage them. Pass
+   * `endUserRef` for one of your users.
+   */
+  readonly shopLinks = {
+    list: (options?: { endUserRef?: string }): Promise<ShopLinkList> =>
+      this.request<ShopLinkList>('GET', '/api/v1/agent/shop-links', { params: { ...(options || {}) } }),
+    /** A PayMe page that adds to the budget, $50 to $50,000. Only after she approved. */
+    fundBudget: (
+      shopLinkId: string,
+      amountUsd: number,
+      options?: { endUserRef?: string }
+    ): Promise<ShopLinkBudgetCheckout> =>
+      this.request<ShopLinkBudgetCheckout>(
+        'POST',
+        `/api/v1/agent/shop-links/${encodeURIComponent(shopLinkId)}/budget`,
+        { body: { amountUsd }, params: { ...(options || {}) }, retry: false }
+      ),
+    /** Close it. What is left of the budget is refunded. */
+    end: (shopLinkId: string, options?: { endUserRef?: string }): Promise<ShopLink> =>
+      this.request<ShopLink>('POST', `/api/v1/agent/shop-links/${encodeURIComponent(shopLinkId)}/end`, {
+        params: { ...(options || {}) },
+        retry: false,
+      }),
+    /** The keys a store reports its sales with (see `reportShopLinkSale`). */
+    salesKeys: {
+      list: (options?: { endUserRef?: string }): Promise<{ keys: SalesKey[] }> =>
+        this.request<{ keys: SalesKey[] }>('GET', '/api/v1/agent/shop-links/sales-keys', {
+          params: { ...(options || {}) },
+        }),
+      /** The key is returned only here: hand it to the store, do not store it in a browser. */
+      create: (options?: { endUserRef?: string }): Promise<SalesKeyCreated> =>
+        this.request<SalesKeyCreated>('POST', '/api/v1/agent/shop-links/sales-keys', {
+          params: { ...(options || {}) },
+          retry: false,
+        }),
+      /** A Shopify store: its webhook signing secret. Returns the webhook address to create. */
+      setShopifySecret: (
+        keyId: string,
+        secret: string,
+        options?: { endUserRef?: string }
+      ): Promise<ShopifyWebhookSetup> =>
+        this.request<ShopifyWebhookSetup>(
+          'PUT',
+          `/api/v1/agent/shop-links/sales-keys/${encodeURIComponent(keyId)}/shopify`,
+          { body: { secret }, params: { ...(options || {}) } }
+        ),
+      revoke: (keyId: string, options?: { endUserRef?: string }): Promise<{ id: string; revoked: boolean }> =>
+        this.request<{ id: string; revoked: boolean }>(
+          'DELETE',
+          `/api/v1/agent/shop-links/sales-keys/${encodeURIComponent(keyId)}`,
+          { params: { ...(options || {}) } }
+        ),
+    },
   };
 
   /** The licences your account holds, including those your users bought in the embedded checkout. */

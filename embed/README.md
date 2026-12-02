@@ -8,7 +8,7 @@ Private package, licensed to approved partners only (see `LICENSE`). It is not o
 it from your ACTORHUB docs page into `vendor/` and install it from the file:
 
 ```bash
-npm install ./vendor/actorhubai-embed-0.7.6.tgz
+npm install ./vendor/actorhubai-embed-0.7.7.tgz
 ```
 
 A coding agent should read `AGENTS.md` in this package first.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.7
+
+Shop links: the talent's post links your user's product, and she earns a commission on every sale.
+
+### Added
+- `shopLinks.list / fundBudget / end` and `shopLinks.salesKeys.list / create / setShopifySecret / revoke`, each
+  with `endUserRef` for one of your users. Your users add a shop link in the embedded checkout, with her post.
+- `reportShopLinkSale({ salesKey, code, amount, currency, orderRef })`: the store reports an order with its
+  sales key, no API key. A Shopify store can send its orders/paid webhook instead.
+- Webhook events `promotion.approved`, `promotion.declined`, `sale.attributed` (`SaleAttributedData`) and
+  `promotion.budget_low`, in `WebhookEvents` and `PLATFORM_KIT_EVENTS`.
+
 ## 0.7.6
 
 You hear about a new version without having to look for one.

@@ -16,13 +16,13 @@ From the private repository `github.com/actorhubai/actorhub-sdk` (we give your d
 access):
 
 ```bash
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.6#subdirectory=python"
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.7#subdirectory=python"
 ```
 
 Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
 
 ```bash
-pip install ./vendor/actorhub-0.7.6-py3-none-any.whl
+pip install ./vendor/actorhub-0.7.7-py3-none-any.whl
 ```
 
 This SDK is private and licensed to approved partners only. It is not on public PyPI: the public
@@ -223,6 +223,30 @@ one = client.partner_talent.get(mine[0].identity_id)          # pending | verifi
 summary = client.partner_talent.summary(one.identity_id)      # requests, licences, this month's earnings
 home = client.partner_talent.home_link(one.identity_id)       # the creator's own page, to show in your product
 ```
+
+## Shop links: her post links your user's product
+
+A talent who posts on her Instagram can also link your user's product, and earn a commission on every
+real sale it brings. Your user adds it in the embedded checkout, with her post; she approves or
+declines; then your user prepays a commission budget and each sale draws from it.
+
+```python
+links = client.shop_links.list(end_user_ref="u-42")   # state: awaiting_talent, live, awaiting_budget, ...
+checkout = client.shop_links.fund_budget(links[0].id, 200, end_user_ref="u-42")
+key = client.shop_links.sales_keys.create(end_user_ref="u-42").key   # shown once
+```
+
+On the store's server, no API key needed:
+
+```python
+from actorhub import report_shop_link_sale
+report_shop_link_sale(key, code=ah_ref, amount=129.9, order_ref=order_id, currency="USD")
+```
+
+`code` is the `ah_ref` parameter on the page the shopper landed on (the link adds it), or the coupon
+they used. A Shopify store sends its orders/paid webhook instead: `shop_links.sales_keys.set_shopify_secret`
+returns the address. Your webhook endpoint receives `promotion.approved`, `promotion.declined`,
+`sale.attributed` and `promotion.budget_low`.
 
 ## Webhooks
 

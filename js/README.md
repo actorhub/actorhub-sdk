@@ -20,13 +20,13 @@ access). Add to `.npmrc`, with a GitHub token that has `read:packages`:
 ```
 
 ```bash
-npm install @actorhubai/sdk@0.7.6
+npm install @actorhubai/sdk@0.7.7
 ```
 
 Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
 
 ```bash
-npm install ./vendor/actorhubai-sdk-0.7.6.tgz
+npm install ./vendor/actorhubai-sdk-0.7.7.tgz
 ```
 
 This SDK is private and licensed to approved partners only. It is not on public npm: the public
@@ -244,6 +244,33 @@ const one = await client.partnerTalent.get(mine[0].identityId);        // pendin
 const summary = await client.partnerTalent.summary(one.identityId);   // requests, licences, this month's earnings
 const home = await client.partnerTalent.homeLink(one.identityId);     // the creator's own page, to show in your product
 ```
+
+## Shop links: her post links your user's product
+
+A talent who posts on her Instagram can also link your user's product, and earn a commission on every
+real sale it brings. Your user adds it in the embedded checkout, with her post; she approves or
+declines; then your user prepays a commission budget and each sale draws from it.
+
+```typescript
+const { shopLinks } = await client.shopLinks.list({ endUserRef: 'u-42' });
+// state: awaiting_talent, live, awaiting_budget, declined, ended
+const { checkoutUrl } = await client.shopLinks.fundBudget(shopLinks[0].id, 200, { endUserRef: 'u-42' });
+
+// The store reports its orders with a sales key (shown once):
+const { key } = await client.shopLinks.salesKeys.create({ endUserRef: 'u-42' });
+```
+
+On the store's server, no API key needed:
+
+```typescript
+import { reportShopLinkSale } from '@actorhubai/sdk';
+await reportShopLinkSale({ salesKey: key, code: ahRef, amount: 129.9, currency: 'USD', orderRef: order.id });
+```
+
+`code` is the `ah_ref` parameter on the page the shopper landed on (the link adds it), or the coupon
+they used. A Shopify store sends its orders/paid webhook instead: `shopLinks.salesKeys.setShopifySecret`
+returns the address. Your webhook endpoint receives `promotion.approved`, `promotion.declined`,
+`sale.attributed` and `promotion.budget_low`.
 
 ## Webhooks
 

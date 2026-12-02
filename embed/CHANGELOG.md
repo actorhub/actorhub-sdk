@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.7
+
+Versioned with `@actorhubai/sdk` 0.7.7. No change to `mount`.
+
 ## 0.7.6
 
 Versioned with `@actorhubai/sdk` 0.7.6. No change to `mount`.

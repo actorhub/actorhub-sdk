@@ -8,6 +8,7 @@
 
 export { ActorHub, SDK_VERSION, isOlderVersion, default } from './client';
 export { CLIENT_SCREENS, ADMIN_SCREENS } from './screens';
+export { reportShopLinkSale, type ReportShopLinkSaleOptions } from './shop-link';
 
 export {
   ActorHubError,
@@ -168,5 +169,15 @@ export {
   type ActorHubConfig,
   type SdkUpdate,
   type SdkReleasedData,
+  type ShopLink,
+  type ShopLinkList,
+  type ShopLinkRequest,
+  type ShopLinkBudgetCheckout,
+  type SalesKey,
+  type SalesKeyCreated,
+  type ShopifyWebhookSetup,
+  type ShopLinkSale,
+  type ShopLinkSaleResult,
+  type SaleAttributedData,
   type ActorHubErrorData,
 } from './types';

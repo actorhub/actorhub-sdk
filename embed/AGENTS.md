@@ -3,7 +3,7 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.7.6.
+version 0.7.7.
 
 The server half is the server SDK (`@actorhubai/sdk` for Node, `actorhub` for Python). Its
 `AGENTS.md` has the whole integration, step by step. The developer's ACTORHUB docs page, the
@@ -19,7 +19,7 @@ of truth: where this file disagrees with them, follow them. You need no other li
    it from the file the developer downloaded into `vendor/`:
 
    ```bash
-   npm install ./vendor/actorhubai-embed-0.7.6.tgz
+   npm install ./vendor/actorhubai-embed-0.7.7.tgz
    ```
 
    If the file is not there, ask the developer to download it from the docs page.

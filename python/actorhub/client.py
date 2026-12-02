@@ -20,6 +20,8 @@ from typing import Optional, List, Union, Dict, Any, BinaryIO, Tuple, Callable
 import httpx
 
 from .models import (
+    SalesKey,
+    ShopLink,
     EmbedSession,
     EmbedThemeResult,
     EmbedOrigins,
@@ -83,7 +85,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.7.6"
+SDK_VERSION = "0.7.7"
 
 logger = logging.getLogger("actorhub")
 
@@ -697,6 +699,123 @@ class _WebhooksAsync:
 
 _EMBED = "/api/v1/agent/embed"
 _LIC = "/api/v1/agent/licenses"
+_SHOP = "/api/v1/agent/shop-links"
+
+
+def _ref(end_user_ref: Optional[str]) -> Dict[str, Any]:
+    return {"end_user_ref": end_user_ref} if end_user_ref else {}
+
+
+class _SalesKeysSync:
+    """The keys a store reports its sales with (see report_shop_link_sale)."""
+
+    def __init__(self, client: "ActorHub"):
+        self._c = client
+
+    def list(self, end_user_ref: Optional[str] = None) -> List[SalesKey]:
+        data = self._c._request("GET", f"{_SHOP}/sales-keys", params=_ref(end_user_ref))
+        return [SalesKey(**k) for k in data.get("keys", [])]
+
+    def create(self, end_user_ref: Optional[str] = None) -> SalesKey:
+        """The key is returned only here: hand it to the store."""
+        return SalesKey(**self._c._request("POST", f"{_SHOP}/sales-keys", params=_ref(end_user_ref), retry=False))
+
+    def set_shopify_secret(self, key_id: str, secret: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        """A Shopify store: its webhook signing secret. Returns the webhook address to create (orders/paid)."""
+        return self._c._request("PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret},
+                                params=_ref(end_user_ref))
+
+    def revoke(self, key_id: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        return self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref))
+
+
+class _ShopLinksSync:
+    """Shop links (0.7.7): her post links your user's product, and she earns a
+    commission on each sale from a budget your user prepays. Your users add
+    one in the embedded checkout; here you read and manage them."""
+
+    def __init__(self, client: "ActorHub"):
+        self._c = client
+        self.sales_keys = _SalesKeysSync(client)
+
+    def list(self, end_user_ref: Optional[str] = None) -> List[ShopLink]:
+        data = self._c._request("GET", _SHOP, params=_ref(end_user_ref))
+        return [ShopLink(**s) for s in data.get("shop_links", [])]
+
+    def fund_budget(self, shop_link_id: str, amount_usd: float, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        """A PayMe page that adds $50 to $50,000 to the budget, once she approved."""
+        return self._c._request("POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
+                                params=_ref(end_user_ref), retry=False)
+
+    def end(self, shop_link_id: str, end_user_ref: Optional[str] = None) -> ShopLink:
+        """Close it. What is left of the budget is refunded."""
+        return ShopLink(**self._c._request("POST", f"{_SHOP}/{shop_link_id}/end", params=_ref(end_user_ref),
+                                           retry=False))
+
+
+class _SalesKeysAsync:
+    """See ActorHub.shop_links.sales_keys."""
+
+    def __init__(self, client: "AsyncActorHub"):
+        self._c = client
+
+    async def list(self, end_user_ref: Optional[str] = None) -> List[SalesKey]:
+        data = await self._c._request("GET", f"{_SHOP}/sales-keys", params=_ref(end_user_ref))
+        return [SalesKey(**k) for k in data.get("keys", [])]
+
+    async def create(self, end_user_ref: Optional[str] = None) -> SalesKey:
+        return SalesKey(**await self._c._request("POST", f"{_SHOP}/sales-keys", params=_ref(end_user_ref),
+                                                 retry=False))
+
+    async def set_shopify_secret(self, key_id: str, secret: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        return await self._c._request("PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret},
+                                      params=_ref(end_user_ref))
+
+    async def revoke(self, key_id: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        return await self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref))
+
+
+class _ShopLinksAsync:
+    """See ActorHub.shop_links."""
+
+    def __init__(self, client: "AsyncActorHub"):
+        self._c = client
+        self.sales_keys = _SalesKeysAsync(client)
+
+    async def list(self, end_user_ref: Optional[str] = None) -> List[ShopLink]:
+        data = await self._c._request("GET", _SHOP, params=_ref(end_user_ref))
+        return [ShopLink(**s) for s in data.get("shop_links", [])]
+
+    async def fund_budget(self, shop_link_id: str, amount_usd: float,
+                          end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+        return await self._c._request("POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
+                                      params=_ref(end_user_ref), retry=False)
+
+    async def end(self, shop_link_id: str, end_user_ref: Optional[str] = None) -> ShopLink:
+        return ShopLink(**await self._c._request("POST", f"{_SHOP}/{shop_link_id}/end",
+                                                 params=_ref(end_user_ref), retry=False))
+
+
+def report_shop_link_sale(
+    sales_key: str,
+    code: str,
+    amount: float,
+    order_ref: str,
+    currency: str = "USD",
+    base_url: str = DEFAULT_BASE_URL,
+    timeout: float = DEFAULT_TIMEOUT,
+) -> Dict[str, Any]:
+    """The store's side of a shop link: report one order with the buyer's sales
+    key (no API key needed). ``code`` is the link's code: ``ah_ref`` on the page
+    the shopper landed on, or the coupon they used. An order counts once, by
+    ``order_ref``. Raises ActorHubError on a refusal."""
+    response = httpx.post(
+        f"{base_url.rstrip('/')}/api/v1/shop-links/sales",
+        headers={"X-ActorHub-Sales-Key": sales_key, "User-Agent": f"actorhub-python/{SDK_VERSION}"},
+        json={"code": code, "amount": amount, "currency": currency, "order_ref": order_ref},
+        timeout=timeout,
+    )
+    return _raise_for_response(response)
 _REV = "/api/v1/agent/revenue"
 _PKG = "/api/v1/agent/license"
 
@@ -998,6 +1117,7 @@ class ActorHub(_VersionNotice):
         self.partner_talent = _PartnerTalentSync(self)
         self.embed = _EmbedSync(self)
         self.licenses = _LicensesSync(self)
+        self.shop_links = _ShopLinksSync(self)
         self.revenue = _RevenueSync(self)
         self.license_package = _LicensePackageSync(self)
 
@@ -1407,6 +1527,7 @@ class AsyncActorHub(_VersionNotice):
         self.partner_talent = _PartnerTalentAsync(self)
         self.embed = _EmbedAsync(self)
         self.licenses = _LicensesAsync(self)
+        self.shop_links = _ShopLinksAsync(self)
         self.revenue = _RevenueAsync(self)
         self.license_package = _LicensePackageAsync(self)
 

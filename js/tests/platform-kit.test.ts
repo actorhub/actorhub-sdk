@@ -45,7 +45,7 @@ const licence = {
 };
 
 describe('version', () => {
-  it('is 0.7.6', () => expect(SDK_VERSION).toBe('0.7.6'));
+  it('is 0.7.7', () => expect(SDK_VERSION).toBe('0.7.7'));
 });
 
 describe('embed', () => {
@@ -234,7 +234,7 @@ describe('webhook helpers', () => {
   });
 
   it('lists the Platform Kit events and screens', () => {
-    expect(new Set(PLATFORM_KIT_EVENTS).size).toBe(17);
+    expect(new Set(PLATFORM_KIT_EVENTS).size).toBe(21);
     expect(PLATFORM_KIT_EVENTS).toContain('payout.requested');
     expect(CLIENT_SCREENS).toHaveLength(10);
     expect(CLIENT_SCREENS).toContain('agency_signup');

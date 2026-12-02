@@ -6,7 +6,11 @@ price and license their likeness, make content with them, deliver it, and
 check consent.
 """
 
-from .client import ActorHub, AsyncActorHub, SDK_VERSION, CLIENT_SCREENS, ADMIN_SCREENS, SdkUpdate, is_older_version
+from .client import (
+    ActorHub, AsyncActorHub, SDK_VERSION, CLIENT_SCREENS, ADMIN_SCREENS, SdkUpdate, is_older_version,
+    report_shop_link_sale,
+)
+from .models import SalesKey, ShopLink
 from .models import (
     EmbedSession,
     EmbedTheme,
@@ -168,6 +172,9 @@ __all__ = [
     "WebhookEvents",
     "PLATFORM_KIT_EVENTS",
     "SdkUpdate",
+    "report_shop_link_sale",
+    "ShopLink",
+    "SalesKey",
     "is_older_version",
     "CLIENT_SCREENS",
     "ADMIN_SCREENS",

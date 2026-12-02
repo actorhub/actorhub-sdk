@@ -94,6 +94,14 @@ export const WebhookEvents = {
    * listed or not; `data` is `SdkReleasedData`.
    */
   SDK_RELEASED: 'sdk.released',
+  /** The talent approved a shop link. `data.tracked_url` is the link she shares. */
+  PROMOTION_APPROVED: 'promotion.approved',
+  /** The talent declined a shop link. */
+  PROMOTION_DECLINED: 'promotion.declined',
+  /** A sale was attributed to a shop link. `data` is `SaleAttributedData`. */
+  SALE_ATTRIBUTED: 'sale.attributed',
+  /** A shop link's budget fell under 20%. */
+  PROMOTION_BUDGET_LOW: 'promotion.budget_low',
   IDENTITY_CREATED: 'identity.created',
   IDENTITY_VERIFIED: 'identity.verified',
   /** @deprecated Accepted in a subscription, but ACTORHUB does not send this event today. */
@@ -130,6 +138,10 @@ export const PLATFORM_KIT_EVENTS: WebhookEventType[] = [
   WebhookEvents.PAYOUT_REQUESTED,
   WebhookEvents.CONSENT_REQUEST_CREATED,
   WebhookEvents.SDK_RELEASED,
+  WebhookEvents.PROMOTION_APPROVED,
+  WebhookEvents.PROMOTION_DECLINED,
+  WebhookEvents.SALE_ATTRIBUTED,
+  WebhookEvents.PROMOTION_BUDGET_LOW,
 ];
 
 /** A delivery's body, as sent. Keys stay snake_case. */

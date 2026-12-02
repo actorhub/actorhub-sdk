@@ -611,7 +611,119 @@ export type WebhookEventType =
   | 'creation.completed'
   | 'creation.failed'
   | 'consent_request.created'
-  | 'sdk.released';
+  | 'sdk.released'
+  | 'promotion.approved'
+  | 'promotion.declined'
+  | 'sale.attributed'
+  | 'promotion.budget_low';
+
+/**
+ * A shop link (0.7.7): the talent's post carries a tracked link to your
+ * user's product, and she earns a commission on every sale it brings, paid
+ * from a budget your user prepays. Read with `shopLinks.list`.
+ */
+export interface ShopLink {
+  id: string;
+  licenseId: string | null;
+  identityId: string | null;
+  /** awaiting_talent, live, awaiting_budget, declined or ended. */
+  state: 'awaiting_talent' | 'live' | 'awaiting_budget' | 'declined' | 'ended';
+  productTitle: string | null;
+  productUrl: string | null;
+  brand: string | null;
+  /** The code the store sees as `ah_ref` on the landing page, or as a coupon. */
+  code: string | null;
+  /** The link she shares; null until she approves. */
+  trackedUrl: string | null;
+  commissionPct: number | null;
+  platformPct: number | null;
+  clicks: number;
+  sales: number;
+  salesWaitingForBudget: number;
+  salesUsd: number;
+  commissionPaidUsd: number;
+  budgetUsd: number;
+  budgetSpentUsd: number;
+  budgetRemainingUsd: number;
+  refundDueUsd: number;
+  approvedAt: string | null;
+  endedAt: string | null;
+}
+
+export interface ShopLinkList {
+  shopLinks: ShopLink[];
+}
+
+/** Add a shop link to a checkout that includes her post. */
+export interface ShopLinkRequest {
+  /** The product page, https only. */
+  productUrl: string;
+  productTitle: string;
+  brand?: string;
+  /** Her commission per sale, in percent; at least her own minimum. */
+  commissionPct: number;
+}
+
+export interface ShopLinkBudgetCheckout {
+  checkoutUrl: string;
+  amountUsd: number;
+  amountIls: number;
+}
+
+/** A key your user's store reports sales with. */
+export interface SalesKey {
+  id: string;
+  hint: string;
+  shopify: boolean;
+  createdAt: string | null;
+  lastUsedAt: string | null;
+}
+
+/** The key itself is returned only here. */
+export interface SalesKeyCreated {
+  id: string;
+  key: string;
+  hint: string;
+}
+
+export interface ShopifyWebhookSetup {
+  id: string;
+  shopify: boolean;
+  /** Create an orders/paid webhook to this address in the Shopify admin. */
+  webhookUrl: string;
+  topic: 'orders/paid';
+}
+
+/** One order, reported by the store with its sales key. */
+export interface ShopLinkSale {
+  code: string;
+  amount: number;
+  currency?: 'USD' | 'ILS';
+  /** The store's order id: an order counts once. */
+  orderRef: string;
+}
+
+export interface ShopLinkSaleResult {
+  conversionId: string;
+  /** paid: drawn from the budget; waiting_for_budget: paid after the next top-up. */
+  status: 'paid' | 'waiting_for_budget' | string;
+  duplicate?: boolean;
+}
+
+/** `data` of `sale.attributed`. Keys stay snake_case, as sent. */
+export interface SaleAttributedData {
+  promotion_id: string;
+  license_id: string | null;
+  identity_id: string | null;
+  conversion_id: string;
+  order_ref: string;
+  sale_amount_usd: number;
+  talent_commission_usd: number;
+  platform_commission_usd: number;
+  /** false: the budget did not cover it; it is paid after the next top-up. */
+  funded: boolean;
+  end_user_ref?: string;
+}
 
 /** `data` of `sdk.released`: a new version of this SDK was published. */
 export interface SdkReleasedData {
