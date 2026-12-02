@@ -11,7 +11,19 @@ Every method authenticates with your platform API key (sent as `X-API-Key`).
 
 ## Installation
 
-Download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
+From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
+access). Add to `.npmrc`, with a GitHub token that has `read:packages`:
+
+```
+@actorhubai:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm install @actorhubai/sdk@0.7.6
+```
+
+Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
 
 ```bash
 npm install ./vendor/actorhubai-sdk-0.7.6.tgz

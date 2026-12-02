@@ -12,7 +12,14 @@ client (`ActorHub`) and an async client (`AsyncActorHub`) are included, with the
 
 ## Installation
 
-Download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
+From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
+access):
+
+```bash
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.6#subdirectory=python"
+```
+
+Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
 
 ```bash
 pip install ./vendor/actorhub-0.7.6-py3-none-any.whl

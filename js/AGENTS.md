@@ -76,6 +76,12 @@ npm install ./vendor/actorhubai-embed-0.7.6.tgz            # browser
 Use the exact file names in `vendor/`. If a file you need is not there, ask the developer to
 download it from the docs page; do not fetch the package from anywhere else.
 
+If the project already installs from our private repository (an `.npmrc` with
+`@actorhubai:registry=https://npm.pkg.github.com`, or a requirement on
+`git+https://github.com/actorhubai/actorhub-sdk.git`), keep that and pin the same version instead.
+Never install `@actorhubai/sdk` or `actorhub` from public npm or PyPI: those are an older, different
+release.
+
 ## Step 2. Environment variables and one client
 
 - `ACTORHUB_API_KEY`: the server reads it from the environment. Add it to `.env.example` as an
