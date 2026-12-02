@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.0
+
+Found by integrating from the repository alone, with no other source. Nothing you call today
+changes its name; one behaviour changes: `reportShopLinkSale` now throws `ActorHubError`
+(it threw a plain `Error`).
+
+### Added
+- `ConflictError` for HTTP 409. In test mode its `code` is `demo_mode`: expected, do not retry.
+- `webhooks.test(id, { eventType })`: the sample event a test subscription gets.
+- `PlatformLicense.test`, and `'test'` in `PlatformLicenseStatus`: the licence of a demo checkout.
+- `WebhookEvent.test`, and types for the payloads a platform acts on: `PaymentCompletedData`,
+  `IdentityLifecycleData`, `PromotionDecisionData`, `PromotionBudgetLowData`.
+- `identity.created` and `identity.verified` are in `PLATFORM_KIT_EVENTS`. Their `data.end_user_ref`
+  is your own id for the user who became talent, so your server learns it from a signed webhook.
+- `apiKey` may be `string | undefined`, so `process.env.ACTORHUB_API_KEY` passes as it is; the
+  constructor throws `ActorHubError` (`missing_api_key`) when it is empty.
+- Shop links in test mode: `shopLinks.salesKeys.create()` returns a TEST key with `sampleCode`,
+  and a sale reported with it answers `test: true`. Nothing is recorded.
+
+### Fixed
+- A flat error body (`{ "error": "rate_limit_exceeded", "message" }`, also the 403
+  `csrf_validation_failed`) lost its code: `err.code` was undefined and the message generic.
+- `reportShopLinkSale` carries the API's `code` (`bad_key`, `unknown_code`, `not_live`, `invalid`),
+  `statusCode` and `responseData`.
+
+### Documentation
+- Install commands lead with the release assets and name this version; the registry route is gone
+  until the packages are published there.
+- `setOrigins` in test mode, the base URL, the webhook path and the test event are described once,
+  the same way everywhere.
+
 ## 0.7.9
 
 No API change. The documentation now covers a partner's signed-in user joining as talent:

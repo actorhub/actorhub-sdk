@@ -15,21 +15,11 @@ From the private repository `github.com/actorhubai/actorhub-sdk` (we give your d
 access). Each release carries the built package:
 
 ```bash
-gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz
 ```
 
-Or from the organisation's GitHub Packages registry. Add to `.npmrc`, with a GitHub token that has
-`read:packages`:
-
-```
-@actorhubai:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
-```bash
-npm install @actorhubai/platform-sdk@0.7.8
-```
+`gh` must be signed in to a GitHub account that was given access (`gh auth login`).
 
 This SDK is private and licensed to approved partners only. The public `@actorhubai/sdk` on npm is
 a different package, the open consent client. Do not install it for this.
@@ -234,6 +224,11 @@ const asked = await client.requestCustomProfile(identityId, { name: 'Calm host',
 
 ## Bringing your own creators
 
+For a user who is signed in to your product, use the embedded `talent_signup` screen instead
+(Platform Kit, above): no link, no form. The calls here are for creators who are not signed-in
+users of yours, such as an invitation you email. Either way your webhook gets `identity.verified`
+with `data.end_user_ref`, your own id for the person.
+
 For platforms with a partner key issued by ACTORHUB. A key made on the developers page gets
 `PermissionDeniedError` here.
 
@@ -270,15 +265,22 @@ await reportShopLinkSale({ salesKey: key, code: ahRef, amount: 129.9, currency: 
 ```
 
 `code` is the `ah_ref` parameter on the page the shopper landed on (the link adds it), or the coupon
-they used. A Shopify store sends its orders/paid webhook instead: `shopLinks.salesKeys.setShopifySecret`
-returns the address. Your webhook endpoint receives `promotion.approved`, `promotion.declined`,
-`sale.attributed` and `promotion.budget_low`.
+they used: the store keeps it through its checkout and sends it with the order. A refusal throws
+`ActorHubError` with `code` `bad_key`, `unknown_code`, `not_live` or `invalid`. A Shopify store
+sends its orders/paid webhook instead: `shopLinks.salesKeys.setShopifySecret(keyId, secret)` takes
+the store's webhook signing secret and returns `{ webhookUrl, topic }` to create in Shopify. Your
+webhook endpoint receives `promotion.approved`, `promotion.declined`, `sale.attributed` and
+`promotion.budget_low`.
+
+**Trying it in test mode.** `salesKeys.create()` returns a TEST key (`test: true`, `sampleCode`).
+Report a sale with it against `sampleCode`: the answer reads like a paid sale with `test: true`,
+your test webhook subscription gets `sale.attributed`, and nothing is recorded.
 
 ## Webhooks
 
 ```typescript
 const hook = await client.webhooks.create({
-  url: 'https://platform.example.com/actorhub/webhooks',
+  url: 'https://platform.example.com/hooks/actorhub',
   events: ['consent_revoked', 'license.created'],
 });
 // hook.secret is returned only now: store it to check signatures.
@@ -360,6 +362,7 @@ Every error extends `ActorHubError` and carries `statusCode`, `code` and `reques
 ```typescript
 import {
   ActorHubError,
+  ConflictError,
   PaymentRequiredError,
   PermissionDeniedError,
   RateLimitError,
@@ -373,7 +376,9 @@ try {
   } else if (err instanceof PaymentRequiredError) {
     // code 'insufficient_credits': add credits
   } else if (err instanceof RateLimitError) {
-    // code 'daily_limit' or 'busy'
+    // code 'daily_limit', 'busy' or 'rate_limit_exceeded'; err.retryAfter in seconds
+  } else if (err instanceof ConflictError && err.code === 'demo_mode') {
+    // test mode: the call would have charged, issued or sent something real. Expected; do not retry.
   } else if (err instanceof ActorHubError) {
     console.error(err.code, err.message);
   }
@@ -388,7 +393,7 @@ Codes the creation routes return: `invalid`, `insufficient_credits`, `licence_re
 ```typescript
 const client = new ActorHub({
   apiKey: 'your-api-key',
-  baseUrl: 'https://api.actorhub.ai',
+  baseUrl: 'https://api.actorhub.ai', // the default. The host only: the SDK adds /api/v1 itself
   timeout: 30000,     // ms per request
   maxRetries: 3,      // reads and licence calls; calls that spend credits are not retried on 5xx
   onUpdateAvailable: (u) => alertTeam(`ACTORHUB SDK ${u.latest} is out (we run ${u.current})`),
@@ -412,5 +417,5 @@ Proprietary: licensed only to approved ACTORHUB partners, not for redistribution
 
 ## Links
 
-- [API Reference](https://api.actorhub.ai/docs)
+- The full reference: `docs/` in the repository `actorhubai/actorhub-sdk` (`docs/api-reference.md`, `docs/webhooks.md`)
 - [Repository and releases](https://github.com/actorhubai/actorhub-sdk)

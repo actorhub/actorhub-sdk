@@ -10,7 +10,7 @@ from .client import (
     ActorHub, AsyncActorHub, SDK_VERSION, CLIENT_SCREENS, ADMIN_SCREENS, SdkUpdate, is_older_version,
     report_shop_link_sale,
 )
-from .models import SalesKey, ShopLink
+from .models import SalesKey, ShopLink, ShopLinkBudgetCheckout, ShopifyWebhookSetup, ShopLinkSaleResult
 from .models import (
     EmbedSession,
     EmbedTheme,
@@ -96,6 +96,7 @@ from .exceptions import (
     AuthenticationError,
     PaymentRequiredError,
     PermissionDeniedError,
+    ConflictError,
     RateLimitError,
     ValidationError,
     NotFoundError,
@@ -106,6 +107,11 @@ from .exceptions import (
 
 __version__ = SDK_VERSION
 __all__ = [
+    "SDK_VERSION",
+    "ShopLinkBudgetCheckout",
+    "ShopifyWebhookSetup",
+    "ShopLinkSaleResult",
+    "ConflictError",
     # Clients
     "ActorHub",
     "AsyncActorHub",

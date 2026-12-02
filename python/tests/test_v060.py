@@ -260,4 +260,4 @@ def test_verify_webhook_rejects_wrong_secret_and_tampering():
 def test_platform_kit_event_names():
     assert "license.created" in PLATFORM_KIT_EVENTS
     assert "payout.requested" in PLATFORM_KIT_EVENTS
-    assert len(set(PLATFORM_KIT_EVENTS)) == 21  # sdk.released (0.7.6), four shop link events (0.7.7)
+    assert len(set(PLATFORM_KIT_EVENTS)) == 23  # + identity.created and identity.verified (0.8.0)

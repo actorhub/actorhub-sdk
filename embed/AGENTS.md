@@ -3,13 +3,13 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.7.8.
+version 0.8.0, the version of the package it ships in.
 
 The server half is the server SDK (`@actorhubai/platform-sdk` for Node, `actorhub-platform` for
 Python). Its
-`AGENTS.md` has the whole integration, step by step. The developer's ACTORHUB docs page, the
-prompt it gives you ("Copy for AI agent") and the `agent.md` reference it links to are the source
-of truth: where this file disagrees with them, follow them. You need no other link.
+`AGENTS.md` has the whole integration, step by step. The reference is the `docs/` folder of the
+private repository `actorhubai/actorhub-sdk`: where this file disagrees with it, follow `docs/`.
+You need no other link.
 
 ## Rules you must keep
 
@@ -20,8 +20,8 @@ of truth: where this file disagrees with them, follow them. You need no other li
    attached to each release of `actorhubai/actorhub-sdk`:
 
    ```bash
-   gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
-   npm install ./vendor/actorhubai-embed-0.7.8.tgz
+   gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
+   npm install ./vendor/actorhubai-embed-0.8.0.tgz
    ```
 
    If this machine has no access to the repository, ask the developer for it.

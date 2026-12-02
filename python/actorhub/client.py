@@ -69,12 +69,16 @@ from .models import (
     PartnerTalent,
     PartnerTalentSummary,
     TalentHomeLink,
+    ShopLinkBudgetCheckout,
+    ShopifyWebhookSetup,
+    ShopLinkSaleResult,
 )
 from .exceptions import (
     ActorHubError,
     AuthenticationError,
     PaymentRequiredError,
     PermissionDeniedError,
+    ConflictError,
     RateLimitError,
     ValidationError,
     NotFoundError,
@@ -85,7 +89,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.7.9"
+SDK_VERSION = "0.8.0"
 
 logger = logging.getLogger("actorhub")
 
@@ -182,6 +186,10 @@ def _parse_error(data: Any) -> Tuple[Optional[str], Optional[str]]:
     if not isinstance(data, dict):
         return None, None
     err = data.get("error")
+    # The rate limiter and the CSRF guard answer flat: {"error": "<code>", "message": "..."}.
+    if isinstance(err, str):
+        flat = data.get("message")
+        return err, (flat if isinstance(flat, str) else None)
     if isinstance(err, dict):
         code = err.get("code") if isinstance(err.get("code"), str) else None
         msg = err.get("message") if isinstance(err.get("message"), str) else None
@@ -235,6 +243,8 @@ def _raise_for_response(response: httpx.Response) -> Any:
                 data.get("detail") if isinstance(data.get("detail"), list) else None
             )
         raise ValidationError(message or "Validation error", errors=errors, status_code=status, **common)
+    if status == 409:
+        raise ConflictError(message or "Conflict", **common)
     if status == 429:
         retry_after = response.headers.get("Retry-After")
         raise RateLimitError(
@@ -638,9 +648,13 @@ class _WebhooksSync:
         data = self._c._request("POST", f"{_HOOKS}/{webhook_id}/deliveries/{delivery_id}/retry", retry=False)
         return WebhookDelivery(**data)
 
-    def test(self, webhook_id: str) -> WebhookTestResult:
-        """Send a test event to the subscription's URL and report how it answered."""
-        return WebhookTestResult(**self._c._request("POST", f"{_HOOKS}/{webhook_id}/test", retry=False))
+    def test(self, webhook_id: str, event_type: Optional[str] = None) -> WebhookTestResult:
+        """Send a test event to the subscription's URL and report how it answered.
+
+        A test subscription (made in test mode) gets a sample of a real event:
+        ``event_type``, default ``license.created``, otherwise one it listens to."""
+        body = {"event_type": event_type} if event_type else None
+        return WebhookTestResult(**self._c._request("POST", f"{_HOOKS}/{webhook_id}/test", json=body, retry=False))
 
 
 class _WebhooksAsync:
@@ -693,8 +707,11 @@ class _WebhooksAsync:
         )
         return WebhookDelivery(**data)
 
-    async def test(self, webhook_id: str) -> WebhookTestResult:
-        return WebhookTestResult(**await self._c._request("POST", f"{_HOOKS}/{webhook_id}/test", retry=False))
+    async def test(self, webhook_id: str, event_type: Optional[str] = None) -> WebhookTestResult:
+        body = {"event_type": event_type} if event_type else None
+        return WebhookTestResult(
+            **await self._c._request("POST", f"{_HOOKS}/{webhook_id}/test", json=body, retry=False)
+        )
 
 
 _EMBED = "/api/v1/agent/embed"
@@ -717,16 +734,20 @@ class _SalesKeysSync:
         return [SalesKey(**k) for k in data.get("keys", [])]
 
     def create(self, end_user_ref: Optional[str] = None) -> SalesKey:
-        """The key is returned only here: hand it to the store."""
+        """The key is returned only here: hand it to the store. In test mode it is
+        a TEST key (``test`` True, with ``sample_code``): not saved, not listed,
+        and good only for reporting a sample sale."""
         return SalesKey(**self._c._request("POST", f"{_SHOP}/sales-keys", params=_ref(end_user_ref), retry=False))
 
-    def set_shopify_secret(self, key_id: str, secret: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+    def set_shopify_secret(
+        self, key_id: str, secret: str, end_user_ref: Optional[str] = None
+    ) -> ShopifyWebhookSetup:
         """A Shopify store: its webhook signing secret. Returns the webhook address to create (orders/paid)."""
-        return self._c._request("PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret},
-                                params=_ref(end_user_ref))
+        return ShopifyWebhookSetup(**self._c._request(
+            "PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret}, params=_ref(end_user_ref)))
 
     def revoke(self, key_id: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
-        return self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref))
+        return dict(self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref)))
 
 
 class _ShopLinksSync:
@@ -742,10 +763,13 @@ class _ShopLinksSync:
         data = self._c._request("GET", _SHOP, params=_ref(end_user_ref))
         return [ShopLink(**s) for s in data.get("shop_links", [])]
 
-    def fund_budget(self, shop_link_id: str, amount_usd: float, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
+    def fund_budget(
+        self, shop_link_id: str, amount_usd: float, end_user_ref: Optional[str] = None
+    ) -> ShopLinkBudgetCheckout:
         """A PayMe page that adds $50 to $50,000 to the budget, once she approved."""
-        return self._c._request("POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
-                                params=_ref(end_user_ref), retry=False)
+        return ShopLinkBudgetCheckout(**self._c._request(
+            "POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
+            params=_ref(end_user_ref), retry=False))
 
     def end(self, shop_link_id: str, end_user_ref: Optional[str] = None) -> ShopLink:
         """Close it. What is left of the budget is refunded."""
@@ -767,12 +791,14 @@ class _SalesKeysAsync:
         return SalesKey(**await self._c._request("POST", f"{_SHOP}/sales-keys", params=_ref(end_user_ref),
                                                  retry=False))
 
-    async def set_shopify_secret(self, key_id: str, secret: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
-        return await self._c._request("PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret},
-                                      params=_ref(end_user_ref))
+    async def set_shopify_secret(
+        self, key_id: str, secret: str, end_user_ref: Optional[str] = None
+    ) -> ShopifyWebhookSetup:
+        return ShopifyWebhookSetup(**await self._c._request(
+            "PUT", f"{_SHOP}/sales-keys/{key_id}/shopify", json={"secret": secret}, params=_ref(end_user_ref)))
 
     async def revoke(self, key_id: str, end_user_ref: Optional[str] = None) -> Dict[str, Any]:
-        return await self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref))
+        return dict(await self._c._request("DELETE", f"{_SHOP}/sales-keys/{key_id}", params=_ref(end_user_ref)))
 
 
 class _ShopLinksAsync:
@@ -786,10 +812,12 @@ class _ShopLinksAsync:
         data = await self._c._request("GET", _SHOP, params=_ref(end_user_ref))
         return [ShopLink(**s) for s in data.get("shop_links", [])]
 
-    async def fund_budget(self, shop_link_id: str, amount_usd: float,
-                          end_user_ref: Optional[str] = None) -> Dict[str, Any]:
-        return await self._c._request("POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
-                                      params=_ref(end_user_ref), retry=False)
+    async def fund_budget(
+        self, shop_link_id: str, amount_usd: float, end_user_ref: Optional[str] = None
+    ) -> ShopLinkBudgetCheckout:
+        return ShopLinkBudgetCheckout(**await self._c._request(
+            "POST", f"{_SHOP}/{shop_link_id}/budget", json={"amount_usd": amount_usd},
+            params=_ref(end_user_ref), retry=False))
 
     async def end(self, shop_link_id: str, end_user_ref: Optional[str] = None) -> ShopLink:
         return ShopLink(**await self._c._request("POST", f"{_SHOP}/{shop_link_id}/end",
@@ -804,18 +832,21 @@ def report_shop_link_sale(
     currency: str = "USD",
     base_url: str = DEFAULT_BASE_URL,
     timeout: float = DEFAULT_TIMEOUT,
-) -> Dict[str, Any]:
+) -> ShopLinkSaleResult:
     """The store's side of a shop link: report one order with the buyer's sales
     key (no API key needed). ``code`` is the link's code: ``ah_ref`` on the page
     the shopper landed on, or the coupon they used. An order counts once, by
-    ``order_ref``. Raises ActorHubError on a refusal."""
+    ``order_ref``. Raises ActorHubError on a refusal, with ``code`` one of
+    bad_key, unknown_code, not_live, invalid."""
     response = httpx.post(
         f"{base_url.rstrip('/')}/api/v1/shop-links/sales",
         headers={"X-ActorHub-Sales-Key": sales_key, "User-Agent": f"actorhub-python/{SDK_VERSION}"},
         json={"code": code, "amount": amount, "currency": currency, "order_ref": order_ref},
         timeout=timeout,
     )
-    return _raise_for_response(response)
+    return ShopLinkSaleResult(**_raise_for_response(response))
+
+
 _REV = "/api/v1/agent/revenue"
 _PKG = "/api/v1/agent/license"
 
@@ -860,7 +891,9 @@ def _theme_payload(theme: Dict[str, Any], site_url: Optional[str], save: Optiona
     return body
 
 
-def _licenses_params(end_user_ref, identity_id, status, limit, offset) -> Dict[str, Any]:
+def _licenses_params(
+    end_user_ref: Optional[str], identity_id: Optional[str], status: Optional[str], limit: int, offset: int
+) -> Dict[str, Any]:
     return _drop_none({
         "end_user_ref": end_user_ref, "identity_id": identity_id, "status": status,
         "limit": limit, "offset": offset,
@@ -912,7 +945,11 @@ class _EmbedSync:
 
     def set_origins(self, origins: List[str]) -> EmbedOrigins:
         """The pages that may frame the screens, like https://app.example.com.
-        Replaces the list; an empty list means no page may frame them."""
+
+        In a live account it replaces the list; an empty list means no page may
+        frame them. In test mode it only adds, and only local origins
+        (http://localhost:<port>, http://127.0.0.1:<port>); an HTTPS origin
+        answers 409 demo_mode there."""
         body = {"origins": list(origins)}
         return EmbedOrigins(**self._c._request("PUT", f"{_EMBED}/origins", json=body))
 
@@ -977,7 +1014,7 @@ class _LicensesSync:
 
     def pdf(self, license_id: str) -> bytes:
         """The licence certificate as PDF bytes."""
-        return self._c._request("GET", f"{_LIC}/{license_id}/pdf", raw=True)
+        return bytes(self._c._request("GET", f"{_LIC}/{license_id}/pdf", raw=True))
 
 
 class _LicensesAsync:
@@ -1001,7 +1038,7 @@ class _LicensesAsync:
         return PlatformLicense(**await self._c._request("GET", f"{_LIC}/{license_id}"))
 
     async def pdf(self, license_id: str) -> bytes:
-        return await self._c._request("GET", f"{_LIC}/{license_id}/pdf", raw=True)
+        return bytes(await self._c._request("GET", f"{_LIC}/{license_id}/pdf", raw=True))
 
 
 class _RevenueSync:
@@ -1015,7 +1052,7 @@ class _RevenueSync:
 
     def csv(self) -> str:
         """Every revenue entry as CSV text."""
-        return self._c._request("GET", _REV, raw=True, params={"format": "csv"}).decode("utf-8")
+        return bytes(self._c._request("GET", _REV, raw=True, params={"format": "csv"})).decode("utf-8")
 
     def request_payout(self, amount_usd: Optional[float] = None, note: Optional[str] = None) -> RevenuePayout:
         """Ask for a payout: minimum $50, up to what is available (all of it
@@ -1035,7 +1072,7 @@ class _RevenueAsync:
 
     async def csv(self) -> str:
         data = await self._c._request("GET", _REV, raw=True, params={"format": "csv"})
-        return data.decode("utf-8")
+        return bytes(data).decode("utf-8")
 
     async def request_payout(self, amount_usd: Optional[float] = None, note: Optional[str] = None) -> RevenuePayout:
         body = _drop_none({"amount_usd": amount_usd, "note": note})

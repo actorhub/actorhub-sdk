@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "actorhub-platform"
-version = "0.7.9"
+version = "0.8.0"
 description = "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated."
 readme = "README.md"
 license = { text = "Proprietary - see LICENSE" }
@@ -77,7 +77,6 @@ select = ["E", "F", "I", "N", "W"]
 ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.9"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

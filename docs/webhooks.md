@@ -1,6 +1,6 @@
 # Webhooks
 
-SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Webhooks
 
@@ -21,7 +21,7 @@ SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 
 HMAC-SHA256 with the secret of the subscription (returned once, when the subscription is created). Read t and v1 from X-ActorHub-Signature-V2. Compute the HMAC-SHA256 of the string "<t>.<raw body>", hex encoded, and compare it to v1 in constant time. Refuse a t that is more than 5 minutes from your clock. Verify the raw bytes you received: parsing and re-serializing the JSON changes them and the signature no longer matches.
 
-Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.7.9) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
+Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.8.0) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
 
 Answer with any 2xx within 30 seconds. Any other answer, a timeout or a connection error is a failure. Redirects are not followed. A failed delivery is tried up to 6 times in all: at once, then after 1 minute, 5 minutes, 30 minutes, 2 hours and 24 hours. Every retry sends the same body with the same event id and a fresh timestamp and signature. After 6 failed attempts in a row on a subscription, it is marked failing and receives no new events until you set active to true with PATCH. A single delivery can be queued again with the retry call.
 
@@ -131,8 +131,8 @@ A license became real: paid and active. Sent for a license bought with POST /age
 | `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. price_usd is a string in USD, or null when the price was agreed as one figure in a negotiation. |
 | `data.price_usd` | number \| null |  | The price in USD. For several uses, the total. |
 | `data.valid_until` | string \| null |  | ISO 8601 with a UTC offset. |
-| `data.source` | string \| null |  | agent_api for POST /agent/license, marketplace for a paid checkout. |
-| `data.end_user_ref` | string |  | Only when POST /agent/license was sent end_user_ref: your id for that end user. |
+| `data.source` | string \| null |  | agent_api for POST /agent/license, platform_embed for a purchase in the embedded checkout, marketplace for a checkout on actorhub.ai. |
+| `data.end_user_ref` | string \| null |  | Your id for the end user: set for a purchase in the embedded checkout, and for POST /agent/license when it was sent end_user_ref. Absent otherwise. |
 
 ```json
 {
@@ -170,11 +170,12 @@ A payment made by one of your end users in the embedded checkout was confirmed, 
 | `data.identity_id` | string (uuid) |  | The person. |
 | `data.end_user_ref` | string \| null |  | Your id for the end user who paid. |
 | `data.licensed_for` | string \| null |  | The brand or client the person typed in "Licensed for". |
+| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
+| `data.usage_types` | string[] |  | Every use the license covers. |
+| `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. |
 | `data.price_usd` | number \| null |  | The price in USD. |
 | `data.currency` | string |  | USD. |
 | `data.status` | string |  | The payment status of the license at that moment, in upper case. |
-| `data.usage_types` | string[] |  | Every use the license covers. |
-| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
 | `test` | boolean |  | Present and true only for a test event (a demo checkout or a sample). |
 | `data.demo_ref` | string |  | Demo checkouts only: the demo receipt ref, like DEMO-1A2B3C4D. |
 
@@ -190,6 +191,9 @@ A payment made by one of your end users in the embedded checkout was confirmed, 
     "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "end_user_ref": "u-42",
     "licensed_for": "Spring launch",
+    "brand_domain": null,
+    "usage_types": ["social"],
+    "usages": [{ "usage_type": "social", "price_usd": "240.00" }],
     "price_usd": 240.0,
     "currency": "USD",
     "status": "COMPLETED"
@@ -214,6 +218,9 @@ A payment in the embedded checkout failed.
 | `data.identity_id` | string (uuid) |  | The person. |
 | `data.end_user_ref` | string \| null |  | Your id for the end user who paid. |
 | `data.licensed_for` | string \| null |  | The brand or client the person typed in "Licensed for". |
+| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
+| `data.usage_types` | string[] |  | Every use the license covers. |
+| `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. |
 | `data.price_usd` | number \| null |  | The price in USD. |
 | `data.currency` | string |  | USD. |
 | `data.status` | string |  | The payment status of the license at that moment, in upper case. |
@@ -230,6 +237,9 @@ A payment in the embedded checkout failed.
     "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "end_user_ref": "u-42",
     "licensed_for": "Spring launch",
+    "brand_domain": null,
+    "usage_types": ["social"],
+    "usages": [{ "usage_type": "social", "price_usd": "240.00" }],
     "price_usd": 240.0,
     "currency": "USD",
     "status": "FAILED"
@@ -254,6 +264,9 @@ One of your end users checked out a person who approves each license. The paymen
 | `data.identity_id` | string (uuid) |  | The person. |
 | `data.end_user_ref` | string \| null |  | Your id for the end user who paid. |
 | `data.licensed_for` | string \| null |  | The brand or client the person typed in "Licensed for". |
+| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
+| `data.usage_types` | string[] |  | Every use the license covers. |
+| `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. |
 | `data.price_usd` | number \| null |  | The price in USD. |
 | `data.currency` | string |  | USD. |
 | `data.status` | string |  | The payment status of the license at that moment, in upper case. |
@@ -270,6 +283,9 @@ One of your end users checked out a person who approves each license. The paymen
     "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "end_user_ref": "u-42",
     "licensed_for": "Spring launch",
+    "brand_domain": null,
+    "usage_types": ["social"],
+    "usages": [{ "usage_type": "social", "price_usd": "240.00" }],
     "price_usd": 240.0,
     "currency": "USD",
     "status": "PENDING_APPROVAL"
@@ -294,6 +310,9 @@ The person approved a license request made in the embedded checkout. payment.com
 | `data.identity_id` | string (uuid) |  | The person. |
 | `data.end_user_ref` | string \| null |  | Your id for the end user who paid. |
 | `data.licensed_for` | string \| null |  | The brand or client the person typed in "Licensed for". |
+| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
+| `data.usage_types` | string[] |  | Every use the license covers. |
+| `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. |
 | `data.price_usd` | number \| null |  | The price in USD. |
 | `data.currency` | string |  | USD. |
 | `data.status` | string |  | The payment status of the license at that moment, in upper case. |
@@ -310,6 +329,9 @@ The person approved a license request made in the embedded checkout. payment.com
     "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "end_user_ref": "u-42",
     "licensed_for": "Spring launch",
+    "brand_domain": null,
+    "usage_types": ["social"],
+    "usages": [{ "usage_type": "social", "price_usd": "240.00" }],
     "price_usd": 240.0,
     "currency": "USD",
     "status": "COMPLETED"
@@ -334,6 +356,9 @@ The person declined a license request made in the embedded checkout. The held pa
 | `data.identity_id` | string (uuid) |  | The person. |
 | `data.end_user_ref` | string \| null |  | Your id for the end user who paid. |
 | `data.licensed_for` | string \| null |  | The brand or client the person typed in "Licensed for". |
+| `data.brand_domain` | string \| null |  | The brand the license was sold for, when named. |
+| `data.usage_types` | string[] |  | Every use the license covers. |
+| `data.usages` | object[] |  | Each use with its price: { usage_type, price_usd }. |
 | `data.price_usd` | number \| null |  | The price in USD. |
 | `data.currency` | string |  | USD. |
 | `data.status` | string |  | The payment status of the license at that moment, in upper case. |
@@ -350,6 +375,9 @@ The person declined a license request made in the embedded checkout. The held pa
     "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "end_user_ref": "u-42",
     "licensed_for": "Spring launch",
+    "brand_domain": null,
+    "usage_types": ["social"],
+    "usages": [{ "usage_type": "social", "price_usd": "240.00" }],
     "price_usd": 240.0,
     "currency": "USD",
     "status": "REJECTED"
@@ -731,13 +759,27 @@ The talent approved a shop link. data.tracked_url is the link she shares; the bu
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
-| `data.promotion_id` | string |  | The shop link. |
-| `data.license_id` | string |  | The license it came with. |
+| `data.promotion_id` | string (uuid) |  | The shop link. |
+| `data.license_id` | string (uuid) \| null |  | The license it came with. |
+| `data.identity_id` | string (uuid) \| null |  | The talent. |
+| `data.end_user_ref` | string |  | Your id for the user who bought it. Absent when your own account bought it. |
 | `data.tracked_url` | string |  | The link she shares. |
-| `data.end_user_ref` | string |  | Your id for the user who bought it. |
 
 ```json
-{ "id": "evt_...", "type": "promotion.approved", "data": { "promotion_id": "5b1e7c2a-...", "license_id": "3f2b8c1e-...", "tracked_url": "https://api.actorhub.ai/api/v1/promo/r/K7Q2M9XA", "end_user_ref": "u-42" } }
+{
+  "id": "evt_9b3e5d2c4a6b8f0e1d1f0c7a",
+  "type": "promotion.approved",
+  "timestamp": "2026-12-02T10:15:03.120000+00:00",
+  "identity_id": null,
+  "license_id": null,
+  "data": {
+    "promotion_id": "5b1e7c2a-9d3f-4e6a-8b0c-1d2e3f4a5b6c",
+    "license_id": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "tracked_url": "https://api.actorhub.ai/api/v1/promo/r/K7Q2M9XA",
+    "end_user_ref": "u-42"
+  }
+}
 ```
 
 ### promotion.declined
@@ -753,16 +795,32 @@ The talent declined a shop link. Nothing was charged for it; the license and her
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
-| `data.promotion_id` | string |  | The shop link. |
-| `data.end_user_ref` | string |  | Your id for the user. |
+| `data.promotion_id` | string (uuid) |  | The shop link. |
+| `data.license_id` | string (uuid) \| null |  | The license it came with. |
+| `data.identity_id` | string (uuid) \| null |  | The talent. |
+| `data.end_user_ref` | string |  | Your id for the user who bought it. Absent when your own account bought it. |
+| `data.tracked_url` | null |  | Always null: there is no link. |
 
 ```json
-{ "id": "evt_...", "type": "promotion.declined", "data": { "promotion_id": "5b1e7c2a-...", "end_user_ref": "u-42" } }
+{
+  "id": "evt_9b3e5d2c4a6b8f0e1d1f0c7a",
+  "type": "promotion.declined",
+  "timestamp": "2026-12-02T10:15:03.120000+00:00",
+  "identity_id": null,
+  "license_id": null,
+  "data": {
+    "promotion_id": "5b1e7c2a-9d3f-4e6a-8b0c-1d2e3f4a5b6c",
+    "license_id": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "tracked_url": null,
+    "end_user_ref": "u-42"
+  }
+}
 ```
 
 ### sale.attributed
 
-An order was attributed to a shop link. funded says whether the budget covered it; one that waits is paid after the next top-up.
+An order was attributed to a shop link. funded says whether the budget covered it; one that waits is paid after the next top-up. In test mode a sale reported with a test sales key sends it to your test subscriptions with test: true.
 
 **Payload**
 
@@ -773,16 +831,38 @@ An order was attributed to a shop link. funded says whether the budget covered i
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
-| `data.promotion_id` | string |  | The shop link. |
+| `data.promotion_id` | string (uuid) |  | The shop link. |
+| `data.license_id` | string (uuid) \| null |  | The license it came with. |
+| `data.identity_id` | string (uuid) \| null |  | The talent. |
+| `data.end_user_ref` | string |  | Your id for the user who bought it. Absent when your own account bought it. |
+| `data.conversion_id` | string (uuid) |  | The recorded sale, as POST /shop-links/sales answered. |
 | `data.order_ref` | string |  | The store's order id. |
-| `data.sale_amount_usd` | number |  | The order total, in USD. |
+| `data.sale_amount_usd` | number |  | The amount the store reported, in USD. |
 | `data.talent_commission_usd` | number |  | Her commission. |
-| `data.platform_commission_usd` | number |  | ACTORHUB's 2%. |
+| `data.platform_commission_usd` | number |  | ACTORHUB's part. |
 | `data.funded` | boolean |  | true when it was drawn from the budget. |
-| `data.end_user_ref` | string |  | Your id for the user. |
+| `data.test` | boolean |  | Present and true only for a sale reported with a test key. |
 
 ```json
-{ "id": "evt_...", "type": "sale.attributed", "data": { "promotion_id": "5b1e7c2a-...", "order_ref": "1001", "sale_amount_usd": 129.0, "talent_commission_usd": 15.48, "platform_commission_usd": 2.58, "funded": true, "end_user_ref": "u-42" } }
+{
+  "id": "evt_9b3e5d2c4a6b8f0e1d1f0c7a",
+  "type": "sale.attributed",
+  "timestamp": "2026-12-02T10:15:03.120000+00:00",
+  "identity_id": null,
+  "license_id": null,
+  "data": {
+    "promotion_id": "5b1e7c2a-9d3f-4e6a-8b0c-1d2e3f4a5b6c",
+    "license_id": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "conversion_id": "9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d",
+    "order_ref": "1001",
+    "sale_amount_usd": 129.0,
+    "talent_commission_usd": 15.48,
+    "platform_commission_usd": 2.58,
+    "funded": true,
+    "end_user_ref": "u-42"
+  }
+}
 ```
 
 ### promotion.budget_low
@@ -798,11 +878,29 @@ The budget of a shop link fell under 20%. Sent once per top-up.
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
+| `data.promotion_id` | string (uuid) |  | The shop link. |
+| `data.license_id` | string (uuid) \| null |  | The license it came with. |
+| `data.identity_id` | string (uuid) \| null |  | The talent. |
+| `data.end_user_ref` | string |  | Your id for the user who bought it. Absent when your own account bought it. |
 | `data.budget_usd` | number |  | The budget so far. |
 | `data.budget_remaining_usd` | number |  | What is left. |
 
 ```json
-{ "id": "evt_...", "type": "promotion.budget_low", "data": { "promotion_id": "5b1e7c2a-...", "budget_usd": 300.0, "budget_remaining_usd": 41.2, "end_user_ref": "u-42" } }
+{
+  "id": "evt_9b3e5d2c4a6b8f0e1d1f0c7a",
+  "type": "promotion.budget_low",
+  "timestamp": "2026-12-02T10:15:03.120000+00:00",
+  "identity_id": null,
+  "license_id": null,
+  "data": {
+    "promotion_id": "5b1e7c2a-9d3f-4e6a-8b0c-1d2e3f4a5b6c",
+    "license_id": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b",
+    "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "budget_usd": 300.0,
+    "budget_remaining_usd": 41.2,
+    "end_user_ref": "u-42"
+  }
+}
 ```
 
 ### sdk.released
@@ -825,7 +923,7 @@ We published a new version of the SDK. Sent to every subscription of your accoun
 | `data.minimum` | string \| null |  | The oldest version still supported. |
 | `data.notes` | string[] |  | What changed, one line each. |
 | `data.packages` | object |  | The package names: npm, pip and embed. |
-| `data.install` | string |  | Where to get it: your private docs link. |
+| `data.install` | string |  | Where to get it: the release page of this version in the private repository. |
 
 ```json
 {
@@ -836,20 +934,20 @@ We published a new version of the SDK. Sent to every subscription of your accoun
   "license_id": null,
   "data": {
     "kind": "platform",
-    "version": "0.7.9",
+    "version": "0.8.0",
     "released_at": "2026-12-02",
     "required": false,
     "minimum": "0.7.0",
     "notes": ["The packages have new names, nothing else changed."],
     "packages": { "npm": "@actorhubai/platform-sdk", "pip": "actorhub-platform", "embed": "@actorhubai/embed" },
-    "install": "https://github.com/actorhubai/actorhub-sdk/releases/tag/v0.7.9"
+    "install": "https://github.com/actorhubai/actorhub-sdk/releases/tag/v0.8.0"
   }
 }
 ```
 
 ### identity.created
 
-A creator you brought finished the onboarding form and their record was created. They are in review.
+One of your users became talent: they finished joining (the talent_signup screen, or an onboarding link you minted) and their record was created. The envelope identity_id is their ACTORHUB identity, and data.end_user_ref is your own id for them: this is how your server learns which of its users it was. identity.verified follows, usually within seconds.
 
 **Payload**
 
@@ -860,6 +958,7 @@ A creator you brought finished the onboarding form and their record was created.
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
+| `data.end_user_ref` | string |  | Your id for the person: the endUser.ref of the session they joined in (or the partner_user_id of the onboarding link). Absent for a person who did not join through you. |
 | `data.tenant_id` | string (uuid) \| null |  | The agency the creator belongs to, when there is one. |
 | `data.display_name` | string \| null |  | Their public display name. |
 | `data.status` | string |  | PROCESSING. |
@@ -872,6 +971,7 @@ A creator you brought finished the onboarding form and their record was created.
   "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "license_id": null,
   "data": {
+    "end_user_ref": "u-42",
     "tenant_id": null,
     "display_name": "Maya Cohen",
     "status": "PROCESSING"
@@ -881,7 +981,7 @@ A creator you brought finished the onboarding form and their record was created.
 
 ### identity.verified
 
-A creator you brought was verified. From now on they can be licensed.
+One of your users passed the live check and is verified: from now on they are talent and can be licensed. Mark the user as talent in your own records on this event (data.end_user_ref says who); the browser event talent.signed_up is for the interface only.
 
 **Payload**
 
@@ -892,6 +992,7 @@ A creator you brought was verified. From now on they can be licensed.
 | `timestamp` | string |  | When the event was sent, ISO 8601 with a UTC offset. |
 | `identity_id` | string (uuid) \| null |  | The person the event is about, when the event names one at the top level. |
 | `license_id` | string (uuid) \| null |  | The license the event is about, when it names one at the top level. |
+| `data.end_user_ref` | string |  | Your id for the person, as on identity.created. |
 | `data.tenant_id` | string (uuid) \| null |  | The agency the creator belongs to, when there is one. |
 | `data.verification_method` | string \| null |  | How they were verified, for example live_selfie. |
 | `data.status` | string |  | VERIFIED. |
@@ -904,6 +1005,7 @@ A creator you brought was verified. From now on they can be licensed.
   "identity_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "license_id": null,
   "data": {
+    "end_user_ref": "u-42",
     "tenant_id": null,
     "verification_method": "live_selfie",
     "status": "VERIFIED"

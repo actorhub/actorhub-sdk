@@ -15,6 +15,7 @@ export {
   AuthenticationError,
   PaymentRequiredError,
   PermissionDeniedError,
+  ConflictError,
   RateLimitError,
   ValidationError,
   NotFoundError,
@@ -179,5 +180,10 @@ export {
   type ShopLinkSale,
   type ShopLinkSaleResult,
   type SaleAttributedData,
+  type PromotionDecisionData,
+  type PromotionBudgetLowData,
+  type PaymentCompletedData,
+  type IdentityLifecycleData,
+  type LicensedUse,
   type ActorHubErrorData,
 } from './types';

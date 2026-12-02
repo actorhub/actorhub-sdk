@@ -31,7 +31,7 @@ def test_list_fund_end():
     links = c.shop_links.list(end_user_ref="u-42")
     assert route.calls.last.request.url.params["end_user_ref"] == "u-42"
     assert links[0].budget_remaining_usd == 158 and links[0].tracked_url.endswith("AB12CD34")
-    assert c.shop_links.fund_budget("p-1", 200)["checkout_url"] == "https://pay.example/x"
+    assert c.shop_links.fund_budget("p-1", 200).checkout_url == "https://pay.example/x"
     assert json.loads(fund.calls.last.request.content) == {"amount_usd": 200}
     assert c.shop_links.end("p-1").state == "ended"
 
@@ -43,7 +43,7 @@ def test_sales_keys():
         "id": "k-1", "shopify": True, "webhook_url": f"{API}/shop-links/sales/shopify?key_id=k-1", "topic": "orders/paid"}))
     c = ActorHub(api_key="k", max_retries=1)
     assert c.shop_links.sales_keys.create().key == "ahsk_x"
-    assert c.shop_links.sales_keys.set_shopify_secret("k-1", "shpss_secret")["topic"] == "orders/paid"
+    assert c.shop_links.sales_keys.set_shopify_secret("k-1", "shpss_secret").topic == "orders/paid"
 
 
 @respx.mock
@@ -53,7 +53,7 @@ def test_a_store_reports_with_its_sales_key():
     req = route.calls.last.request
     assert req.headers["X-ActorHub-Sales-Key"] == "ahsk_x" and "X-API-Key" not in req.headers
     assert json.loads(req.content) == {"code": "AB12CD34", "amount": 100, "currency": "USD", "order_ref": "1001"}
-    assert out["status"] == "paid"
+    assert out.status == "paid" and out.test is False
 
 
 @respx.mock

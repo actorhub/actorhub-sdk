@@ -9,11 +9,9 @@ Private package, licensed to approved partners only (see `LICENSE`). It is not o
 comes from the private repository `actorhubai/actorhub-sdk`, attached to each release:
 
 ```bash
-gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
-npm install ./vendor/actorhubai-embed-0.7.8.tgz
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
+npm install ./vendor/actorhubai-embed-0.8.0.tgz
 ```
-
-With the organisation's GitHub Packages registry in `.npmrc`: `npm install @actorhubai/embed@0.7.8`.
 
 A coding agent should read `AGENTS.md` in this package first.
 
@@ -139,5 +137,6 @@ allowed for development; any other `http://` origin is refused. Add your dev ori
 build and remove it before launch.
 
 Changing the list (`client.embed.setOrigins([...])`, on your server) changes account settings:
-do it only with the account owner's go-ahead. In test mode it answers 409 `demo_mode`; send the
-origins you need to ACTORHUB instead.
+do it only with the account owner's go-ahead. In test mode it only adds, and only local origins
+(`http://localhost:<port>`, `http://127.0.0.1:<port>`); an HTTPS origin answers 409 `demo_mode`
+there, so send your production origins to ACTORHUB.

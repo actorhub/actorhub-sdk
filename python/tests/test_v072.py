@@ -1,6 +1,8 @@
 """Tests for what 0.7.5 added: end_user_ref on the calls that act for an end user."""
 
 import json
+import re
+from pathlib import Path
 
 import pytest
 import respx
@@ -24,8 +26,10 @@ def _sent(route):
 
 
 def test_version():
-    assert SDK_VERSION == "0.7.9"
-    assert actorhub.__version__ == "0.7.9"
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    declared = re.search(r'^version = "([^"]+)"', pyproject, re.M)
+    assert declared and SDK_VERSION == declared.group(1)
+    assert actorhub.__version__ == SDK_VERSION
 
 
 @respx.mock

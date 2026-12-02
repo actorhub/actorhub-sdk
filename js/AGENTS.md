@@ -6,13 +6,14 @@ content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, li
 talent signup, and an admin panel) inside this product, in its own look.
 
 This file ships inside both server SDKs: `@actorhubai/platform-sdk` (Node/TypeScript) and
-`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.7.8.
+`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.8.0,
+the version of the package it ships in.
 
-**Source of truth.** The developer's ACTORHUB docs page, the prompt it gives you ("Copy for AI
-agent") and the `agent.md` reference it links to are the source of truth. Where this file
-disagrees with them, follow them. You do not need any other link: everything you need is in that
-prompt, that reference and the private repository `actorhubai/actorhub-sdk`, whose `docs/` folder
-holds the same reference as Markdown.
+**Source of truth.** The reference is the `docs/` folder of the private repository
+`actorhubai/actorhub-sdk` (every call, field, error, event and screen, as Markdown). This file is
+the same integration as a checklist; where the two disagree, follow `docs/`. If the developer
+gave you a prompt from their ACTORHUB docs page ("Copy for AI agent"), it says the same and links
+the same reference as one file. You need no other link.
 
 Never invent a key, an origin, a price, a user id, an endpoint, a field or a method name. Use only
 what the reference, this file and the package's README document.
@@ -70,19 +71,25 @@ release per version. The developer's GitHub account needs access to it; `gh auth
 you whether this machine is signed in.
 
 ```bash
-# JavaScript: the built packages are attached to each release
-gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz      # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.7.8.tgz             # browser
+# The built packages are attached to each release
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
-# Python 3.9+: straight from the tag
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
+npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz      # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.0.tgz             # browser
+
+pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl   # server, Python 3.9+
 ```
 
-If the project already installs from the organisation's GitHub Packages registry (an `.npmrc` with
-`@actorhubai:registry=https://npm.pkg.github.com`), keep that and pin the same version:
-`npm install @actorhubai/platform-sdk@0.7.8 @actorhubai/embed@0.7.8`. Never install
-`@actorhubai/sdk` or `actorhub` from public npm or PyPI for this integration.
+For Python in a build that cannot keep a vendored wheel, install from the tag. pip runs plain
+git, which uses the GitHub CLI's login only after `gh auth setup-git` (once per machine):
+
+```bash
+gh auth setup-git
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+```
+
+Never install `@actorhubai/sdk` or `actorhub` from public npm or PyPI for this integration: they
+are a different product, the open consent client.
 
 ## Step 2. Environment variables and one client
 
@@ -303,9 +310,17 @@ bad signature answers 401.
 Receiving real test webhooks: ACTORHUB refuses localhost, so ask the developer for a public
 tunnel URL to this route (for example from `ngrok http <port>`). With it, create ONE test
 subscription (`webhooks.create`, url `<tunnel>/hooks/actorhub`, events `payment.completed` and
-`license.created`), store the returned secret (shown once) as `ACTORHUB_WEBHOOK_SECRET`, and send
-it a test event (`webhooks.test`). In test mode it is a TEST subscription: it never receives a
-real event. Once the account is live, the developer registers the production url as a new
+`license.created`, plus `identity.verified` when your users can join as talent and the four shop
+link events when they add shop links; `PLATFORM_KIT_EVENTS` lists them all), store the returned
+secret (shown once) as `ACTORHUB_WEBHOOK_SECRET`, and send it a test event of the type you want
+to see: `webhooks.test(id, { eventType: 'payment.completed' })` /
+`webhooks.test(id, event_type="payment.completed")`. `webhooks.deliveries(id)` shows what your
+route answered. In test mode it is a TEST subscription: it never receives a real event.
+
+A user became talent: handle `identity.verified`. `event.data.end_user_ref` is your id for the
+person and `event.identity_id` their ACTORHUB identity; the browser event `talent.signed_up` is
+for the interface only. Answer 200 to any type you do not handle (`sdk.released` reaches every
+subscription). Once the account is live, the developer registers the production url as a new
 subscription.
 
 ## Step 7. Test-mode checks (read-only)

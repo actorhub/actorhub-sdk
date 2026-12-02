@@ -13,14 +13,24 @@ client (`ActorHub`) and an async client (`AsyncActorHub`) are included, with the
 ## Installation
 
 From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
-access):
+access). Each release carries the built wheel:
 
 ```bash
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.whl'
+pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl
 ```
 
-The distribution is `actorhub-platform`; the import is `actorhub`. Each release also carries the
-built wheel (`actorhub_platform-0.7.8-py3-none-any.whl`).
+`gh` must be signed in to a GitHub account that was given access (`gh auth login`). Or straight
+from the tag; pip runs plain git, which uses the GitHub CLI's login only after
+`gh auth setup-git` (once per machine):
+
+```bash
+gh auth setup-git
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+```
+
+The distribution is `actorhub-platform`; the import is `actorhub`. It ships type information
+(`py.typed`).
 
 This SDK is private and licensed to approved partners only. The public `actorhub` on PyPI is a
 different package, the open consent client, and provides a module of the same name: do not
@@ -242,14 +252,21 @@ report_shop_link_sale(key, code=ah_ref, amount=129.9, order_ref=order_id, curren
 ```
 
 `code` is the `ah_ref` parameter on the page the shopper landed on (the link adds it), or the coupon
-they used. A Shopify store sends its orders/paid webhook instead: `shop_links.sales_keys.set_shopify_secret`
-returns the address. Your webhook endpoint receives `promotion.approved`, `promotion.declined`,
+they used: the store keeps it through its checkout and sends it with the order. A refusal raises
+`ActorHubError` with `code` `bad_key`, `unknown_code`, `not_live` or `invalid`. A Shopify store
+sends its orders/paid webhook instead: `shop_links.sales_keys.set_shopify_secret(key_id, secret)`
+takes the store's webhook signing secret and returns `webhook_url` and `topic` to create in
+Shopify. Your webhook endpoint receives `promotion.approved`, `promotion.declined`,
 `sale.attributed` and `promotion.budget_low`.
+
+**Trying it in test mode.** `sales_keys.create()` returns a TEST key (`test=True`, `sample_code`).
+Report a sale with it against `sample_code`: the answer reads like a paid sale with `test=True`,
+your test webhook subscription gets `sale.attributed`, and nothing is recorded.
 
 ## Webhooks
 
 ```python
-hook = client.webhooks.create("https://platform.example.com/actorhub/webhooks",
+hook = client.webhooks.create("https://platform.example.com/hooks/actorhub",
                               events=["consent_revoked", "license.created"])
 # hook.secret is returned only now: store it to check signatures.
 
@@ -322,7 +339,9 @@ while page.next_cursor:
 Every error subclasses `ActorHubError` and carries `status_code`, `code` and `request_id`.
 
 ```python
-from actorhub import ActorHubError, PaymentRequiredError, PermissionDeniedError, RateLimitError
+from actorhub import (
+    ActorHubError, ConflictError, PaymentRequiredError, PermissionDeniedError, RateLimitError,
+)
 
 try:
     client.create_talent_video(identity_id, "...")
@@ -332,7 +351,9 @@ except PermissionDeniedError as e:
 except PaymentRequiredError:
     ...      # code "insufficient_credits": add credits
 except RateLimitError as e:
-    ...      # code "daily_limit" or "busy"
+    ...      # code "daily_limit", "busy" or "rate_limit_exceeded"; e.retry_after in seconds
+except ConflictError as e:
+    ...      # code "demo_mode" in test mode: expected, do not retry
 except ActorHubError as e:
     print(e.code, e.message)
 ```
@@ -345,7 +366,7 @@ Codes the creation routes return: `invalid`, `insufficient_credits`, `licence_re
 ```python
 client = ActorHub(
     api_key="your-api-key",
-    base_url="https://api.actorhub.ai",
+    base_url="https://api.actorhub.ai",  # the default. The host only: the SDK adds /api/v1 itself
     timeout=30.0,       # seconds per request
     max_retries=3,      # reads and licence calls; calls that spend credits are not retried on 5xx
     on_update_available=lambda u: alert_team(f"ACTORHUB SDK {u.latest} is out (we run {u.current})"),

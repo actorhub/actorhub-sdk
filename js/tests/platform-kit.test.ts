@@ -45,7 +45,11 @@ const licence = {
 };
 
 describe('version', () => {
-  it('is 0.7.9', () => expect(SDK_VERSION).toBe('0.7.9'));
+  it("is the package's", async () => {
+    const { readFileSync } = await import('node:fs');
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
+    expect(SDK_VERSION).toBe(pkg.version);
+  });
 });
 
 describe('embed', () => {
@@ -234,7 +238,8 @@ describe('webhook helpers', () => {
   });
 
   it('lists the Platform Kit events and screens', () => {
-    expect(new Set(PLATFORM_KIT_EVENTS).size).toBe(21);
+    expect(new Set(PLATFORM_KIT_EVENTS).size).toBe(23);
+    expect(PLATFORM_KIT_EVENTS).toContain('identity.verified');
     expect(PLATFORM_KIT_EVENTS).toContain('payout.requested');
     expect(CLIENT_SCREENS).toHaveLength(10);
     expect(CLIENT_SCREENS).toContain('agency_signup');

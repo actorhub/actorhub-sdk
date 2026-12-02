@@ -7,6 +7,7 @@
 
 import {
   ActorHubConfig,
+  WebhookEventType,
   ShopLink,
   ShopLinkList,
   ShopLinkBudgetCheckout,
@@ -87,6 +88,7 @@ import {
   AuthenticationError,
   PaymentRequiredError,
   PermissionDeniedError,
+  ConflictError,
   RateLimitError,
   ValidationError,
   NotFoundError,
@@ -95,7 +97,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.7.9';
+export const SDK_VERSION = '0.8.0';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {
@@ -170,8 +172,12 @@ function newIdempotencyKey(): string {
  * `{"success": false, "error": {"code", "message"}}`; older routes answer
  * `{"detail": "..."}` or `{"detail": {"code"|"error", "message"}}`.
  */
-function parseError(data: Record<string, unknown>): { code?: string; message?: string } {
+export function parseError(data: Record<string, unknown>): { code?: string; message?: string } {
   const err = data.error;
+  // The rate limiter and the CSRF guard answer flat: {"error": "<code>", "message": "..."}.
+  if (typeof err === 'string') {
+    return { code: err, message: typeof data.message === 'string' ? data.message : undefined };
+  }
   if (err && typeof err === 'object') {
     const e = err as Record<string, unknown>;
     return {
@@ -225,6 +231,11 @@ export class ActorHub {
   private updateNoticed = false;
 
   constructor(config: ActorHubConfig) {
+    if (!config.apiKey) {
+      throw new ActorHubError('ACTORHUB: apiKey is missing. Pass your server key (for example process.env.ACTORHUB_API_KEY).', {
+        code: 'missing_api_key',
+      });
+    }
     this.apiKey = config.apiKey;
     this.baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/$/, '');
     this.timeout = config.timeout || DEFAULT_TIMEOUT;
@@ -300,6 +311,8 @@ export class ActorHub {
             statusCode: response.status,
           });
         }
+        case 409:
+          throw new ConflictError(message || 'Conflict', details);
         case 429: {
           const retryAfter = response.headers.get('Retry-After');
           throw new RateLimitError(
@@ -931,7 +944,10 @@ export class ActorHub {
       this.request<EmbedOrigins>('GET', '/api/v1/agent/embed/origins'),
     /**
      * The pages that may frame the screens, like `https://app.example.com`.
-     * Replaces the list; an empty list means no page may frame them.
+     * In a live account it replaces the list; an empty list means no page may
+     * frame them. In test mode it only adds, and only local origins
+     * (`http://localhost:<port>`, `http://127.0.0.1:<port>`); an HTTPS origin
+     * answers 409 `demo_mode` there.
      */
     setOrigins: (origins: string[]): Promise<EmbedOrigins> =>
       this.request<EmbedOrigins>('PUT', '/api/v1/agent/embed/origins', { body: { origins } }),
@@ -969,7 +985,11 @@ export class ActorHub {
         this.request<{ keys: SalesKey[] }>('GET', '/api/v1/agent/shop-links/sales-keys', {
           params: { ...(options || {}) },
         }),
-      /** The key is returned only here: hand it to the store, do not store it in a browser. */
+      /**
+       * The key is returned only here: hand it to the store, do not store it in a browser.
+       * In test mode it is a TEST key (`test: true`, with `sampleCode`): not saved, not
+       * listed, and good only for reporting a sample sale.
+       */
       create: (options?: { endUserRef?: string }): Promise<SalesKeyCreated> =>
         this.request<SalesKeyCreated>('POST', '/api/v1/agent/shop-links/sales-keys', {
           params: { ...(options || {}) },
@@ -1098,12 +1118,16 @@ export class ActorHub {
         `/api/v1/webhooks/subscriptions/${encodeURIComponent(webhookId)}/deliveries/${encodeURIComponent(deliveryId)}/retry`,
         { retry: false }
       ),
-    /** Send a test event to the subscription's URL and report how it answered. */
-    test: (webhookId: string): Promise<WebhookTestResult> =>
+    /**
+     * Send a test event to the subscription's URL and report how it answered.
+     * A test subscription (made in test mode) gets a sample of a real event:
+     * `eventType`, default `license.created`, otherwise one it listens to.
+     */
+    test: (webhookId: string, options?: { eventType?: WebhookEventType }): Promise<WebhookTestResult> =>
       this.request<WebhookTestResult>(
         'POST',
         `/api/v1/webhooks/subscriptions/${encodeURIComponent(webhookId)}/test`,
-        { retry: false }
+        { body: options?.eventType ? { eventType: options.eventType } : undefined, retry: false }
       ),
   };
 }

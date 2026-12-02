@@ -1,6 +1,6 @@
 {
   "name": "@actorhubai/platform-sdk",
-  "version": "0.7.9",
+  "version": "0.8.0",
   "description": "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated.",
   "repository": {
     "type": "git",

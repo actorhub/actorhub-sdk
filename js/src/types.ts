@@ -684,6 +684,10 @@ export interface SalesKeyCreated {
   id: string;
   key: string;
   hint: string;
+  /** Test mode: the key starts `ahsk_test_`, is not saved or listed, and reports only against `sampleCode`. */
+  test?: boolean;
+  /** Test mode: the code to report a sale against. */
+  sampleCode?: string;
 }
 
 export interface ShopifyWebhookSetup {
@@ -708,6 +712,8 @@ export interface ShopLinkSaleResult {
   /** paid: drawn from the budget; waiting_for_budget: paid after the next top-up. */
   status: 'paid' | 'waiting_for_budget' | string;
   duplicate?: boolean;
+  /** true when reported with a test key: nothing was recorded. */
+  test?: boolean;
 }
 
 /** `data` of `sale.attributed`. Keys stay snake_case, as sent. */
@@ -722,6 +728,69 @@ export interface SaleAttributedData {
   platform_commission_usd: number;
   /** false: the budget did not cover it; it is paid after the next top-up. */
   funded: boolean;
+  end_user_ref?: string;
+  /** true for a sale reported with a test key. */
+  test?: boolean;
+}
+
+/** `data` of `promotion.approved` and `promotion.declined`. */
+export interface PromotionDecisionData {
+  promotion_id: string;
+  license_id: string | null;
+  identity_id: string | null;
+  /** The link the talent shares; null when she declined. */
+  tracked_url: string | null;
+  end_user_ref?: string;
+}
+
+/** `data` of `promotion.budget_low`: under 20% of the budget is left. */
+export interface PromotionBudgetLowData {
+  promotion_id: string;
+  license_id: string | null;
+  identity_id: string | null;
+  budget_usd: number;
+  budget_remaining_usd: number;
+  end_user_ref?: string;
+}
+
+/** One priced use inside a licence. */
+export interface LicensedUse {
+  usage_type: string | null;
+  price_usd: string | null;
+}
+
+/** `data` of `payment.completed` (and `payment.failed`, with `status: "FAILED"`). */
+export interface PaymentCompletedData {
+  license_id: string | null;
+  identity_id: string;
+  /** Your id for the user who paid in the embedded checkout. */
+  end_user_ref: string | null;
+  licensed_for: string | null;
+  brand_domain: string | null;
+  usage_types: string[];
+  usages: LicensedUse[];
+  price_usd: number | null;
+  currency: string;
+  status: string;
+  /** Demo checkout only. */
+  test?: boolean;
+  /** Demo checkout only: the demo receipt's ref. */
+  demo_ref?: string;
+}
+
+/**
+ * `data` of `identity.created` and `identity.verified`: a person became
+ * talent. `end_user_ref` is your own id for them when they joined from your
+ * product (the `talent_signup` screen, or an onboarding link you minted), so
+ * your server knows which of its users this is. The envelope's `identity_id`
+ * is their ACTORHUB identity.
+ */
+export interface IdentityLifecycleData {
+  tenant_id: string | null;
+  /** PROCESSING on identity.created, VERIFIED on identity.verified. */
+  status: string;
+  display_name?: string | null;
+  verification_method?: string | null;
   end_user_ref?: string;
 }
 
@@ -1114,7 +1183,11 @@ export interface WaitForCreationOptions {
 // Client Configuration
 
 export interface ActorHubConfig {
-  apiKey: string;
+  /**
+   * Your server key. `string | undefined` so `process.env.ACTORHUB_API_KEY`
+   * can be passed as it is; the constructor throws when it is missing.
+   */
+  apiKey: string | undefined;
   baseUrl?: string;
   timeout?: number;
   maxRetries?: number;
@@ -1248,7 +1321,8 @@ export interface EmbedOrigins {
   publicId: string;
 }
 
-export type PlatformLicenseStatus = 'active' | 'pending' | 'expired' | 'revoked';
+/** `test`: a licence a demo checkout wrote in test mode. It grants nothing. */
+export type PlatformLicenseStatus = 'active' | 'pending' | 'expired' | 'revoked' | 'test';
 
 export interface PlatformLicense {
   id: string;
@@ -1264,6 +1338,8 @@ export interface PlatformLicense {
   certificateUrl: string;
   verifyUrl: string;
   createdAt: string | null;
+  /** true for a licence of a demo checkout (test mode). */
+  test: boolean;
 }
 
 export interface PlatformLicenseListRequest {

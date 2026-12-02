@@ -67,6 +67,16 @@ class PermissionDeniedError(ActorHubError):
         super().__init__(message, status_code=403, **kwargs)
 
 
+class ConflictError(ActorHubError):
+    """HTTP 409: valid, but not possible in the account's present state. In
+    test mode the code is ``demo_mode`` (the call would have charged, issued
+    or sent something real): expected, do not retry."""
+
+    def __init__(self, message: str = "Conflict", **kwargs: Any):
+        kwargs.pop("status_code", None)
+        super().__init__(message, status_code=409, **kwargs)
+
+
 class RateLimitError(ActorHubError):
     """Raised when rate limit is exceeded (also daily_limit and busy)."""
 

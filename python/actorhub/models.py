@@ -712,11 +712,39 @@ class SalesKey(_Open):
     shopify: bool = False
     created_at: Optional[str] = None
     last_used_at: Optional[str] = None
+    #: Test mode: the key starts ``ahsk_test_``, is not saved or listed, and
+    #: reports only against ``sample_code``.
+    test: bool = False
+    sample_code: Optional[str] = None
+
+
+class ShopLinkBudgetCheckout(_Open):
+    """The PayMe page that adds to a shop link's budget."""
+    checkout_url: str
+    amount_usd: float
+    amount_ils: Optional[float] = None
+
+
+class ShopifyWebhookSetup(_Open):
+    """Create an ``orders/paid`` webhook to ``webhook_url`` in the Shopify admin."""
+    id: str
+    shopify: bool = True
+    webhook_url: str
+    topic: str = "orders/paid"
+
+
+class ShopLinkSaleResult(_Open):
+    """status: ``paid`` (drawn from the budget) or ``waiting_for_budget``.
+    ``test`` is true when the sale was reported with a test key."""
+    conversion_id: str
+    status: str
+    duplicate: bool = False
+    test: bool = False
 
 
 class PlatformLicense(_Open):
     """A licence the platform's account holds. status: active, pending,
-    expired or revoked."""
+    expired, revoked, or test (written by a demo checkout; grants nothing)."""
     id: str
     identity: Optional[PlatformLicenseIdentity] = None
     usage_type: Optional[str] = None
@@ -729,6 +757,8 @@ class PlatformLicense(_Open):
     certificate_url: Optional[str] = None
     verify_url: Optional[str] = None
     created_at: Optional[str] = None
+    #: True for a licence of a demo checkout (test mode).
+    test: bool = False
 
 
 class PlatformLicenseList(_Open):

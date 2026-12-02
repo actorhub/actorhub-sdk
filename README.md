@@ -1,6 +1,6 @@
 # ACTORHUB Platform SDK
 
-Version **0.7.9** (2026-12-02). Private: shared with the developers of each partner platform, never published.
+Version **0.8.0** (2026-12-02). Private: shared with the developers of each partner platform, never published.
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -146,6 +146,7 @@ sequenceDiagram
   end
   U->>AH: face photo and live check (always ours)
   AH-->>U: event talent.signed_up (UI); their dashboard opens in talent_home
+  AH->>BE: webhook identity.verified (end_user_ref: your ref, identity_id)
   Note over U,AH: inside your page, signed in by a short-lived frame token, never a cookie
 ```
 
@@ -153,6 +154,12 @@ Send `email` in `endUser` for anyone who may join as talent (only an address the
 link to their ACTORHUB account is your `ref`, never the email. The account is the person's own (their
 consent and earnings live there), so they can also sign in on actorhub.ai directly, with Google or by
 setting a password through "forgot password".
+
+Your server learns that a user became talent from the `identity.verified` webhook: `data.end_user_ref`
+is your `ref` and the envelope's `identity_id` is their ACTORHUB identity. The browser event
+`talent.signed_up` is for the interface only. You do not have to know in advance who is talent: a
+session with `screens: ['talent_home', 'talent_signup']` shows a talent their dashboard and offers
+everyone else "Join as talent".
 
 **No cookies inside your page.** Our pages run in an iframe on your domain, where a cookie of ours is
 a third-party cookie: Safari (every iPhone), Brave and Firefox in strict mode block it. So the
@@ -168,23 +175,21 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 ## Install
 
 ```bash
-# JavaScript: the built packages are attached to each release of the repository
-gh release download v0.7.9 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.9.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.7.9.tgz           # browser
+# The built packages are attached to each release of the repository
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
-# Python 3.9+: straight from the tag (imported as actorhub)
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirectory=python"
+npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
+
+pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
 
-With the organisation's GitHub Packages registry instead:
+`gh` must be signed in to a GitHub account that was given access to this repository
+(`gh auth login`). Python straight from the tag, for a build that cannot keep a vendored wheel:
 
 ```bash
-# .npmrc, with a GitHub token that has read:packages
-@actorhubai:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-
-npm install @actorhubai/platform-sdk@0.7.9 @actorhubai/embed@0.7.9
+gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
 ```
 
 The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open
@@ -222,9 +227,13 @@ Cursor, Copilot).
 - **The API key is a server secret.** Keep it in an environment variable on your server. Never
   send it to a browser, a client bundle or a log. Calls that carry a browser `Origin` header are
   refused.
+- **The key ACTORHUB issues you is a partner key.** The Platform Kit calls (sessions, licences,
+  revenue, shop links) need it; an ordinary account key answers `403`.
 - **Test mode** reads the real catalogue and prices and writes nothing that costs money. Paid
-  calls answer `409 demo_mode`. Webhook subscriptions created in test mode are test subscriptions
-  and receive sample events.
+  calls answer `409 demo_mode` (a `ConflictError` in the SDK: expected, do not retry). Webhook
+  subscriptions created in test mode are test subscriptions and receive sample events and the
+  events of demo checkouts. The store side of a shop link has a test path too: a test sales key
+  and a sample code ([docs/api-reference.md](docs/api-reference.md), Shop links).
 - **Going live** changes no code: ACTORHUB switches the account, you register your production
   origins and a production webhook url.
 - **Framing origins.** The screens open only on the origins registered for your account
@@ -240,12 +249,14 @@ built packages attached and its notes.
   `X-ActorHub-SDK-Latest` and `X-ActorHub-SDK-Minimum`; the SDK calls `onUpdateAvailable`
   (`on_update_available` in Python) once, or warns once. Your webhook endpoint receives
   `sdk.released` when a version is published.
-- **Dependabot or Renovate** can open the update for you.
 
 ### This release
 
-- No API change. A partner's signed-in user joins as talent with no sign-up form: send endUser.email (an address they verified with you) and ref when you open the session; ACTORHUB opens or connects their account by ref.
-- The talent's dashboard (talent_home) opens inside your page with a short-lived frame token instead of a cookie, so it works in Safari and on iPhone. In test mode it shows a read-only sample talent dashboard.
+- Your server learns which of its users became talent: identity.created and identity.verified carry data.end_user_ref (your own id for the person), and are part of PLATFORM_KIT_EVENTS.
+- The store side of a shop link can be tried in test mode: a test sales key and a sample code answer like a paid sale and send sale.attributed with test: true. Nothing is recorded.
+- Errors: a flat error body keeps its code (rate_limit_exceeded), HTTP 409 is a ConflictError (demo_mode in test mode), and a refused sale carries the API code (bad_key, unknown_code, not_live, invalid). In Node, reportShopLinkSale now throws ActorHubError. In Python, fund_budget, set_shopify_secret and report_shop_link_sale return models instead of dicts.
+- webhooks.test takes the type of the sample event. Licences of demo checkouts read test: true. The Python package ships type information.
+- Install from the release assets (Node and Python); the docs name one way to do each thing.
 
 ## Support
 

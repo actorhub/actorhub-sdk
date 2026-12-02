@@ -1,8 +1,10 @@
 # Embedded screens
 
-SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Embedded screens
+
+A session opens on the first screen in its `screens` list, and the person moves between the ones it lists. There is no address for one record yet: a session cannot open on a given talent or license. One session with `['talent_home', 'talent_signup']` serves a user who is talent and one who is not.
 
 | Screen id | Role | What it does |
 |---|---|---|
@@ -14,7 +16,7 @@ SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 | `create` | client | Create: Image, talent video, an ad from a product, a product from a shop link, and the list of jobs with downloads. Only with a person this end user holds an active license for. |
 | `talent_signup` | client | Join as talent: Your user becomes a licensed person: photos, recorded consent and liveness, on ACTORHUB screens in your branding. No sign-up form: the account is opened from the endUser your server sent (ref, name, email). A returning person is signed in by your ref. If the email already has an ACTORHUB account, the person signs in to it once (Google or password) and it is connected; an existing account is never opened on the word of a platform. ACTORHUB itself runs the live check, always. |
 | `agency_signup` | client | Join as an agency: A model or talent agency joins and brings its people. ACTORHUB approves the agency once; each person confirms with a live check and their own consent before they can be licensed, and is then available on your platform and in the ACTORHUB pool. In demo/test mode the steps run inline and nothing is saved; live, the agency opens its account on ACTORHUB. |
-| `talent_home` | client | My talent page: For a user who is talent: their own ACTORHUB dashboard inside your page, with what is allowed, price, requests and deals, licenses sold, promotions, payouts and bank details, settings and notifications. All of it stays inside your page. It is signed in by a short-lived token the screen passes in the frame address, not by a cookie, so it works in Safari and on every iPhone, where cookies inside another site are blocked. In demo/test mode it shows a sample talent (Lea, an AI character), read only: every screen opens, nothing is saved, and payments, payouts and bank details are off in the demo only. |
+| `talent_home` | client | My talent page: One screen for both cases, so your server does not decide which to show. For a user who has not joined, it says so and offers "Join as talent" (it opens talent_signup when the session lists it). For a user who is talent: their own ACTORHUB dashboard inside your page, with what is allowed, price, requests and deals, licenses sold, promotions, payouts and bank details, settings and notifications. All of it stays inside your page. It is signed in by a short-lived token the screen passes in the frame address, not by a cookie, so it works in Safari and on every iPhone, where cookies inside another site are blocked. In demo/test mode it shows a sample talent (Lea, an AI character), read only: every screen opens, nothing is saved, and payments, payouts and bank details are off in the demo only. |
 | `notifications` | client | Notifications: New offer, license active, creation finished. |
 | `overview` | admin | Overview: Wallet balance, spend, revenue share, active licenses, the talent you brought and creations, across the account. |
 | `wallet` | admin | Wallet: Balance, top-up, transaction history and the low-balance alert threshold. |

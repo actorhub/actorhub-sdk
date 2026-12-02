@@ -79,6 +79,18 @@ export class PermissionDeniedError extends ActorHubError {
 }
 
 /**
+ * Raised on HTTP 409: the request is valid but cannot be done in the
+ * account's present state. In test mode the code is `demo_mode` (the call
+ * would have charged, issued or sent something real): expected, do not retry.
+ */
+export class ConflictError extends ActorHubError {
+  constructor(message = 'Conflict', details?: ErrorDetails) {
+    super(message, { ...details, statusCode: 409 });
+    this.name = 'ConflictError';
+  }
+}
+
+/**
  * Raised when rate limit is exceeded (also daily_limit and busy).
  */
 export class RateLimitError extends ActorHubError {

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.8.0
+
+Found by integrating from the repository alone, with no other source. Three calls now return a
+model where they returned a dict: `shop_links.fund_budget` (`ShopLinkBudgetCheckout`),
+`shop_links.sales_keys.set_shopify_secret` (`ShopifyWebhookSetup`) and `report_shop_link_sale`
+(`ShopLinkSaleResult`). Read `.checkout_url` where you read `["checkout_url"]`.
+
+### Added
+- `ConflictError` for HTTP 409. In test mode its `code` is `demo_mode`: expected, do not retry.
+- `webhooks.test(id, event_type=...)`: the sample event a test subscription gets.
+- `PlatformLicense.test`, and status `test`: the licence of a demo checkout.
+- `identity.created` and `identity.verified` are in `PLATFORM_KIT_EVENTS`. Their
+  `data["end_user_ref"]` is your own id for the user who became talent.
+- Shop links in test mode: `shop_links.sales_keys.create()` returns a TEST key with `sample_code`,
+  and a sale reported with it answers `test=True`. Nothing is recorded.
+- The package ships `py.typed` and passes `mypy --strict`. `SDK_VERSION` is exported.
+
+### Fixed
+- A flat error body (`{"error": "rate_limit_exceeded", "message"}`, also the 403
+  `csrf_validation_failed`) lost its code.
+
+### Documentation
+- Install commands lead with the release wheel and name this version; the git route says to run
+  `gh auth setup-git` first.
+
 ## 0.7.9
 
 No API change. The documentation now covers a partner's signed-in user joining as talent:

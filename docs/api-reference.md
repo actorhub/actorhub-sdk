@@ -1,6 +1,6 @@
 # REST API reference
 
-SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## SDK and REST, side by side
 
@@ -42,8 +42,12 @@ SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 | `POST /agent/talents/{identity_id}/home-link` | `actorhub.partnerTalent.homeLink` | `client.partner_talent.home_link` |
 | `GET /agent/shop-links` | `actorhub.shopLinks.list` | `client.shop_links.list` |
 | `POST /agent/shop-links/{id}/budget` | `actorhub.shopLinks.fundBudget` | `client.shop_links.fund_budget` |
+| `POST /agent/shop-links/{id}/end` | `actorhub.shopLinks.end` | `client.shop_links.end` |
 | `POST /agent/shop-links/sales-keys` | `actorhub.shopLinks.salesKeys.create` | `client.shop_links.sales_keys.create` |
-| `POST /shop-links/sales` | REST only | REST only |
+| `GET /agent/shop-links/sales-keys` | `actorhub.shopLinks.salesKeys.list` | `client.shop_links.sales_keys.list` |
+| `PUT /agent/shop-links/sales-keys/{key_id}/shopify` | `actorhub.shopLinks.salesKeys.setShopifySecret` | `client.shop_links.sales_keys.set_shopify_secret` |
+| `DELETE /agent/shop-links/sales-keys/{key_id}` | `actorhub.shopLinks.salesKeys.revoke` | `client.shop_links.sales_keys.revoke` |
+| `POST /shop-links/sales` | `reportShopLinkSale` | `report_shop_link_sale` |
 | `GET /agent/revenue` | `actorhub.revenue.get` | `client.revenue.get` |
 | `POST /agent/revenue/payouts` | `actorhub.revenue.requestPayout` | `client.revenue.request_payout` |
 | `POST /webhooks/subscriptions` | `actorhub.webhooks.create` | `client.webhooks.create` |
@@ -2699,7 +2703,7 @@ Example response:
 
 ## Bring your own creators
 
-Your users can become licensed people on ACTORHUB without leaving your product. Your server mints an onboarding link and your app opens it in a popup. The creator opens an account, uploads photos, records the consent line and passes a camera liveness check, all on ACTORHUB screens. Faces, recorded consent and liveness never pass through your servers. Every creator you bring is attributed to your account. Commercial terms are agreed per partner.
+For a signed-in user of yours, use the embedded talent_signup screen instead (Embedded screens): it needs no link, no form and no popup. The calls in this group are the older route, for creators who are not users signed in to your product (a link you email, an invitation): your server mints an onboarding link and your app opens it in a popup. The creator opens an account, uploads photos, records the consent line and passes a camera liveness check, all on ACTORHUB screens. Faces, recorded consent and liveness never pass through your servers. Every creator you bring is attributed to your account. Commercial terms are agreed per partner.
 
 ### POST /agent/talents/sessions
 
@@ -3048,7 +3052,7 @@ Example response:
 
 ## Shop links
 
-A talent who posts your user's campaign on her Instagram can also link your user's product, and earn a commission on every real sale the link brings. Your user adds it in the embedded checkout, together with her post: the product page and her commission per sale (at least her own minimum, shown on her profile). When the license is paid she is asked; nothing goes live until she approves, and she may decline. Then your user prepays a commission budget, and each sale draws her commission plus ACTORHUB's 2% from it. A sale the budget does not cover waits for the next top-up. The link sends shoppers to the product page with ah_ref and UTM parameters; the store reports each order with a sales key, or a Shopify store sends its order webhook. Pass end_user_ref for one of your users.
+A talent who posts your user's campaign on her Instagram can also link your user's product, and earn a commission on every real sale the link brings. Your user adds it in the embedded checkout, together with her post: the product page and her commission per sale (at least her own minimum, shown on her profile). When the license is paid she is asked; nothing goes live until she approves, and she may decline. Then your user prepays a commission budget, and each sale draws her commission plus ACTORHUB's 2% from it. A sale the budget does not cover waits for the next top-up. The link sends shoppers to the product page with ah_ref and UTM parameters; the store reports each order with a sales key, or a Shopify store sends its order webhook. Pass end_user_ref for one of your users. What the store must do: keep the ah_ref value from the landing page through its checkout (a cookie or the cart) and send it as code with the order; report the amount the commission is owed on, as one number, in USD or ILS (ILS is converted at the day's rate; the Shopify hook-up reports the order's total_price); report each order once (a repeat with the same order_ref is answered duplicate: true and counts once). There is no attribution window on our side: an order counts whenever it is reported with a live link's code. Refunds and cancelled orders are not handled yet: a reported sale stays, so report an order when it is final. To try the store side without money, see test mode on the two sales calls below.
 
 ### GET /agent/shop-links
 
@@ -3191,12 +3195,65 @@ Example response:
 { "checkout_url": "https://checkout.payme.io/...", "amount_usd": 300.0, "amount_ils": 1110.0 }
 ```
 
-### POST /agent/shop-links/sales-keys
+### POST /agent/shop-links/{id}/end
 
-**Create a store's sales key.** The key your user's store reports its orders with. Returned once. A Shopify store saves its webhook secret on it instead (PUT /agent/shop-links/sales-keys/{key_id}/shopify, body { secret }), which returns the orders/paid webhook address to create in Shopify.
+**End a shop link.** Closes the link: it stops redirecting and no further sale is attributed. What is left of the budget becomes refund_due_usd, and ACTORHUB refunds it to the card it was paid with.
 
 - Auth: X-API-Key (partner key issued by ACTORHUB, tier pro or enterprise). Server only: a request that carries an Origin header is refused with 400.
-- Test mode: Refused: keys are made in a live account.
+- Test mode: Refused with 409 and code demo_mode before anything is written. error.details is { "test": true }.
+
+**Query and path parameters**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `end_user_ref` | string |  | Your id for the user. |
+
+**Response**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `state` | string |  | ended. |
+| `refund_due_usd` | number |  | The unspent budget. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | The key is unknown, revoked or expired, or the account that owns it is inactive. Also a read (GET) sent with no X-API-Key header. A write (POST, PUT, PATCH, DELETE) sent with no X-API-Key header at all is refused one step earlier, with 403 and a flat body, { "error": "csrf_validation_failed", "message": "..." }, not this envelope: send the header. |
+| 404 | `NOT_FOUND` | No such shop link of this user. |
+
+```bash
+curl -X POST "https://api.actorhub.ai/api/v1/agent/shop-links/$ID/end?end_user_ref=u-42" \
+  -H "X-API-Key: $ACTORHUB_API_KEY"
+```
+
+```js
+import { ActorHub } from '@actorhubai/platform-sdk'
+const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
+
+const link = await actorhub.shopLinks.end(id, { endUserRef: 'u-42' })
+```
+
+```python
+import os
+from actorhub import ActorHub
+client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
+
+link = client.shop_links.end(link_id, end_user_ref="u-42")
+```
+
+Example response:
+
+```json
+{ "id": "5b1e7c2a-9d3f-4e6a-8b0c-1d2e3f4a5b6c", "state": "ended", "refund_due_usd": 137.46 }
+```
+
+### POST /agent/shop-links/sales-keys
+
+**Create a store's sales key.** The key your user's store reports its orders with. Returned once: hand it to the store's backend, never to a browser. One key serves all of that user's shop links.
+
+- Auth: X-API-Key (partner key issued by ACTORHUB, tier pro or enterprise). Server only: a request that carries an Origin header is refused with 400.
+- Test mode: Returns a TEST key (it starts ahsk_test_, with test: true and sample_code). Nothing is saved: the key is not listed and cannot be revoked. It reports only against the sample code (see POST /shop-links/sales).
 
 **Query and path parameters**
 
@@ -3211,6 +3268,8 @@ Example response:
 | `id` | string |  | The key id. |
 | `key` | string |  | Starts with ahsk_. Shown only here. |
 | `hint` | string |  | Its last four characters. |
+| `test` | boolean |  | Test mode only: true. |
+| `sample_code` | string |  | Test mode only: the code to report a sale against, TESTLINK. |
 
 **Errors**
 
@@ -3244,18 +3303,199 @@ Example response:
 { "id": "0c9b8a7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d", "key": "ahsk_...", "hint": "x7Qp" }
 ```
 
+### GET /agent/shop-links/sales-keys
+
+**List a user's sales keys.** The keys that are not revoked, without the key itself.
+
+- Auth: X-API-Key (partner key issued by ACTORHUB, tier pro or enterprise). Server only: a request that carries an Origin header is refused with 400.
+- Test mode: Works; a test key is not saved, so it is not listed.
+
+**Query and path parameters**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `end_user_ref` | string |  | Your id for the user. |
+
+**Response**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `keys[].id` | string |  | The key id. |
+| `keys[].hint` | string |  | Its last four characters. |
+| `keys[].shopify` | boolean |  | true when a Shopify secret is saved on it. |
+| `keys[].created_at` | string \| null |  | ISO 8601. |
+| `keys[].last_used_at` | string \| null |  | The last order it reported. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | The key is unknown, revoked or expired, or the account that owns it is inactive. Also a read (GET) sent with no X-API-Key header. A write (POST, PUT, PATCH, DELETE) sent with no X-API-Key header at all is refused one step earlier, with 403 and a flat body, { "error": "csrf_validation_failed", "message": "..." }, not this envelope: send the header. |
+
+```bash
+curl "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys?end_user_ref=u-42" \
+  -H "X-API-Key: $ACTORHUB_API_KEY"
+```
+
+```js
+import { ActorHub } from '@actorhubai/platform-sdk'
+const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
+
+const { keys } = await actorhub.shopLinks.salesKeys.list({ endUserRef: 'u-42' })
+```
+
+```python
+import os
+from actorhub import ActorHub
+client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
+
+keys = client.shop_links.sales_keys.list(end_user_ref="u-42")
+```
+
+Example response:
+
+```json
+{ "keys": [{ "id": "0c9b8a7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d", "hint": "x7Qp", "shopify": false, "created_at": "2026-12-02T10:00:00+00:00", "last_used_at": null }] }
+```
+
+### PUT /agent/shop-links/sales-keys/{key_id}/shopify
+
+**Hook up a Shopify store.** For a store on Shopify, instead of calling POST /shop-links/sales. Save the store's webhook signing secret on a sales key, then create the webhook the answer names. The secret is the one Shopify shows under Settings, Notifications, Webhooks ("Your webhooks will be signed with..."), or the app's API secret key when the webhook is created by an app. Shopify then sends each paid order to webhook_url, signed in X-Shopify-Hmac-Sha256; an unsigned or wrongly signed call is answered 401.
+
+- Auth: X-API-Key (partner key issued by ACTORHUB, tier pro or enterprise). Server only: a request that carries an Origin header is refused with 400.
+- Test mode: Refused with 409 and code demo_mode before anything is written. error.details is { "test": true }.
+
+**Query and path parameters**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key_id` | string (uuid, path) | yes | The sales key. |
+| `end_user_ref` | string |  | Your id for the user. |
+
+**Body**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `secret` | string (8 to 200) | yes | The store's webhook signing secret. Stored encrypted; never returned. |
+
+**Response**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string |  | The key id. |
+| `shopify` | boolean |  | true. |
+| `webhook_url` | string |  | Create a webhook to this address in the Shopify admin. It carries the key id; treat it as the address of this store only. |
+| `topic` | string |  | orders/paid: the event to subscribe the webhook to, format JSON. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | The key is unknown, revoked or expired, or the account that owns it is inactive. Also a read (GET) sent with no X-API-Key header. A write (POST, PUT, PATCH, DELETE) sent with no X-API-Key header at all is refused one step earlier, with 403 and a flat body, { "error": "csrf_validation_failed", "message": "..." }, not this envelope: send the header. |
+| 404 | `NOT_FOUND` | No such key of this user, or it was revoked. |
+
+```bash
+curl -X PUT "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys/$KEY_ID/shopify?end_user_ref=u-42" \
+  -H "X-API-Key: $ACTORHUB_API_KEY" -H "Content-Type: application/json" \
+  -d '{"secret": "shpss_..."}'
+```
+
+```js
+import { ActorHub } from '@actorhubai/platform-sdk'
+const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
+
+const { webhookUrl, topic } = await actorhub.shopLinks.salesKeys.setShopifySecret(keyId, secret, { endUserRef: 'u-42' })
+```
+
+```python
+import os
+from actorhub import ActorHub
+client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
+
+setup = client.shop_links.sales_keys.set_shopify_secret(key_id, secret, end_user_ref="u-42")
+print(setup.webhook_url, setup.topic)
+```
+
+Example response:
+
+```json
+{
+  "id": "0c9b8a7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d",
+  "shopify": true,
+  "webhook_url": "https://api.actorhub.ai/api/v1/shop-links/sales/shopify?key_id=0c9b8a7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d",
+  "topic": "orders/paid"
+}
+```
+
+- How a Shopify order is matched to a shop link, in this order: a discount code on the order equal to the link's code; ah_ref in the order's landing_site (the shopper arrived through the tracked link in the same session); a note attribute named ah_ref (for a storefront that carries the value itself). An order with none of these is acknowledged and left alone.
+- The amount is the order's total_price in the order's currency (USD or ILS), and the order id is its order_ref. An order of a link that is not live is acknowledged and not counted, so Shopify does not retry it.
+
+### DELETE /agent/shop-links/sales-keys/{key_id}
+
+**Revoke a sales key.** The key stops working at once, for POST /shop-links/sales and for its Shopify webhook.
+
+- Auth: X-API-Key (partner key issued by ACTORHUB, tier pro or enterprise). Server only: a request that carries an Origin header is refused with 400.
+- Test mode: Refused with 409 and code demo_mode before anything is written. error.details is { "test": true }.
+
+**Query and path parameters**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key_id` | string (uuid, path) | yes | The sales key. |
+| `end_user_ref` | string |  | Your id for the user. |
+
+**Response**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `revoked` | boolean |  | true. |
+
+**Errors**
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | The key is unknown, revoked or expired, or the account that owns it is inactive. Also a read (GET) sent with no X-API-Key header. A write (POST, PUT, PATCH, DELETE) sent with no X-API-Key header at all is refused one step earlier, with 403 and a flat body, { "error": "csrf_validation_failed", "message": "..." }, not this envelope: send the header. |
+| 404 | `NOT_FOUND` | No such key of this user. |
+
+```bash
+curl -X DELETE "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys/$KEY_ID?end_user_ref=u-42" \
+  -H "X-API-Key: $ACTORHUB_API_KEY"
+```
+
+```js
+import { ActorHub } from '@actorhubai/platform-sdk'
+const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
+
+await actorhub.shopLinks.salesKeys.revoke(keyId, { endUserRef: 'u-42' })
+```
+
+```python
+import os
+from actorhub import ActorHub
+client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
+
+client.shop_links.sales_keys.revoke(key_id, end_user_ref="u-42")
+```
+
+Example response:
+
+```json
+{ "id": "0c9b8a7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d", "revoked": true }
+```
+
 ### POST /shop-links/sales
 
-**Report an order (the store).** Called by the store, with its sales key and no API key. code is the ah_ref parameter on the page the shopper landed on, or the coupon they used. An order counts once, by order_ref.
+**Report an order (the store).** Called by the store's backend, with its sales key and no API key. code is the ah_ref parameter on the page the shopper landed on, or the coupon they used. An order counts once, by order_ref.
 
 - Auth: X-ActorHub-Sales-Key
+- Test mode: With a test key (ahsk_test_...) and the sample code TESTLINK it answers like a paid sale, with test: true, and sends sale.attributed with test: true to your test subscriptions. Nothing is recorded and nobody is paid. Any other code answers 404 unknown_code, as a wrong code does live.
 
 **Body**
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `code` | string | yes | The shop link's code. |
-| `amount` | number | yes | The order total. |
+| `amount` | number | yes | What the commission is owed on, greater than 0. One number: we do not add or remove tax or shipping. |
 | `currency` | string |  | USD or ILS. Default USD. |
 | `order_ref` | string | yes | The store's order id. |
 
@@ -3266,6 +3506,7 @@ Example response:
 | `conversion_id` | string |  | The recorded sale. |
 | `status` | string |  | paid (drawn from the budget) or waiting_for_budget. |
 | `duplicate` | boolean |  | true when this order was already reported. |
+| `test` | boolean |  | true when reported with a test key. |
 
 **Errors**
 
@@ -3274,6 +3515,7 @@ Example response:
 | 401 | `bad_key` | No sales key, or a revoked one. |
 | 404 | `unknown_code` | No shop link of this buyer has the code. |
 | 409 | `not_live` | Not approved by the talent, or ended. |
+| 422 | `invalid` | No order_ref, an amount that is not positive, or a currency other than USD or ILS. |
 
 ```bash
 curl -X POST https://api.actorhub.ai/api/v1/shop-links/sales \
@@ -3284,13 +3526,19 @@ curl -X POST https://api.actorhub.ai/api/v1/shop-links/sales \
 ```js
 import { reportShopLinkSale } from '@actorhubai/platform-sdk'
 
-await reportShopLinkSale({ salesKey: process.env.SALES_KEY, code: ahRef, amount: 129, orderRef: '1001' })
+// ahRef: the ah_ref value your store kept from the landing page
+const sale = await reportShopLinkSale({ salesKey: process.env.SALES_KEY ?? '', code: ahRef, amount: 129, orderRef: '1001' })
+console.log(sale.status)
 ```
 
 ```python
+import os
+
 from actorhub import report_shop_link_sale
 
-report_shop_link_sale(os.environ["SALES_KEY"], code=ah_ref, amount=129, order_ref="1001")
+# ah_ref: the ah_ref value your store kept from the landing page
+sale = report_shop_link_sale(os.environ["SALES_KEY"], code=ah_ref, amount=129, order_ref="1001")
+print(sale.status)
 ```
 
 Example response:
@@ -4096,7 +4344,7 @@ Example response:
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `event_type` | string |  | Test subscriptions only, optional. The sample to send: license.created (the default), or any type the subscription listens to, for example payment.completed. Send no body for the default. The Node and Python SDK webhooks.test(id) send the default; for another type call the REST route. |
+| `event_type` | string |  | Test subscriptions only, optional. The sample to send: license.created (the default), or any type the subscription listens to, for example payment.completed. Send no body for the default. In the SDK: webhooks.test(id, { eventType }) in Node, webhooks.test(id, event_type=...) in Python. |
 
 **Response**
 
@@ -4133,7 +4381,7 @@ curl -X POST https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3f
 import { ActorHub } from '@actorhubai/platform-sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
-const result = await actorhub.webhooks.test('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d')
+const result = await actorhub.webhooks.test('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d', { eventType: 'payment.completed' })
 console.log(result.success, result.statusCode)
 ```
 
@@ -4142,7 +4390,7 @@ import os
 from actorhub import ActorHub
 client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
 
-result = client.webhooks.test("9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d")
+result = client.webhooks.test("9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d", event_type="payment.completed")
 print(result.success, result.status_code)
 ```
 
@@ -4352,7 +4600,7 @@ Example response:
       "success": true,
       "description": null,
       "ip_address": "203.0.113.10",
-      "user_agent": "actorhub-js/0.7.9",
+      "user_agent": "actorhub-js/0.8.0",
       "request_id": "req_8f2k1m9x",
       "request_path": "/api/v1/identity/verify",
       "request_method": "POST",

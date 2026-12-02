@@ -1,25 +1,52 @@
 # Getting started
 
-SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+
+## Install
+
+The SDK is private. It lives in https://github.com/actorhubai/actorhub-sdk: the source, one tag and release per version with the built packages attached, and this reference as Markdown in docs/. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
+
+```bash
+# The built packages are attached to each release of the repository
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+
+npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
+
+pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+```
+
+gh must be signed in to an account that was given access to the repository (gh auth login). Python straight from the tag, for a build that cannot keep a vendored wheel:
+
+```bash
+gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+```
 
 ## The integration, as a checklist
 
 ## 1. Inspect the repo and install the private packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
 - The packages live in the private repository https://github.com/actorhubai/actorhub-sdk. Check that this machine can read it (gh auth status, or git ls-remote https://github.com/actorhubai/actorhub-sdk.git); if it cannot, ask the developer for access and stop.
-- Install only what this project needs, pinned to 0.7.9:
+- Install only what this project needs, pinned to 0.8.0:
 
 ```bash
-# JavaScript: the built packages are attached to each release of the repository
-gh release download v0.7.9 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.9.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.7.9.tgz           # browser
+# The built packages are attached to each release of the repository
+gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
-# Python 3.9+: straight from the tag (imported as actorhub)
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirectory=python"
+npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
+
+pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
 
-- If the project already uses the organisation's GitHub Packages registry (an .npmrc with @actorhubai:registry=https://npm.pkg.github.com), install @actorhubai/platform-sdk and @actorhubai/embed at 0.7.9 from it instead.
+- gh must be signed in to an account with access (gh auth login). For Python in a build that cannot vendor the wheel, install from the tag instead:
+
+```bash
+gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+```
+
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.
 
 ## 2. Environment variables
@@ -27,7 +54,7 @@ pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirect
 - Add placeholders to .env.example. Never commit real secrets.
 - If ACTORHUB_API_KEY is not set, still write all the code and the webhook unit test, then stop before the checks in step 7 (items 1 to 3) and ask the developer for the key.
 - ACTORHUB_WEBHOOK_SECRET comes with a webhook subscription. In test mode the account creates TEST subscriptions (step 6): the create call returns the secret once; store it in ACTORHUB_WEBHOOK_SECRET on the server. Until there is a subscription, use the test vector's secret in unit tests only.
-- The base URL is https://api.actorhub.ai/api/v1 (the SDK sets it).
+- REST paths in the reference are relative to https://api.actorhub.ai/api/v1. The SDK already points there: leave its baseUrl / base_url option unset (it takes the host only, https://api.actorhub.ai, and adds /api/v1 itself).
 
 ## 3. Framing origins
 - Read the allowed origins: GET /agent/embed/origins (actorhub.embed.getOrigins() / client.embed.get_origins()).
@@ -62,10 +89,14 @@ pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirect
   3. Compare with v1 in constant time (crypto.timingSafeEqual / hmac.compare_digest). Answer 401 on failure.
 - Parse the JSON only after the signature checks out. Deduplicate on event.id (in a database in production), answer 200 quickly.
 - Grant access on payment.completed, from event.data.end_user_ref, event.data.license_id and event.data.licensed_for. Treat license.created as confirmation only.
+- If your users can join as talent (the talent_signup screen), handle identity.verified: event.data.end_user_ref is your user, event.identity_id their ACTORHUB identity. Store that link. A session with screens ['talent_home', 'talent_signup'] serves both a user who joined and one who has not: talent_home offers "Join as talent" until they have.
+- If your users add shop links, handle promotion.approved, promotion.declined, sale.attributed and promotion.budget_low (each carries event.data.end_user_ref).
+- Answer 200 to any event type you do not handle: sdk.released reaches every subscription.
 - Make the verifier take the current time as a parameter, so it can be tested. The reference has a test vector (secret, time, body, expected signature).
-- Receive real test webhooks (see "No server yet? Start here" in agent.md). ACTORHUB refuses localhost, so ask the developer for a public tunnel URL to this route (for example from ngrok http <port>). If they have none yet, skip this and keep the unit test: webhooks wait until they do.
-- With the URL: create a test subscription (POST /webhooks/subscriptions, actorhub.webhooks.create / client.webhooks.create) with url = <tunnel>/hooks/actorhub and events ["payment.completed", "license.created"]; store the returned secret in ACTORHUB_WEBHOOK_SECRET. In test mode it is a TEST subscription (test: true) that never receives a real event.
-- Send a test event (POST /webhooks/subscriptions/{webhook_id}/test, actorhub.webhooks.test / client.webhooks.test; body { "event_type": "payment.completed" } over REST for that type) and confirm the route verified it with verifyWebhookV2 / verify_webhook_v2 and answered 2xx. Test events carry test: true. GET /webhooks/deliveries shows what the route answered.
+- Receive real test webhooks (see "No server yet? Start here" in the reference). ACTORHUB refuses localhost, so ask the developer for a public tunnel URL to this route (for example from ngrok http <port>). If they have none yet, skip this and keep the unit test: webhooks wait until they do.
+- With the URL: create a test subscription (POST /webhooks/subscriptions, actorhub.webhooks.create / client.webhooks.create) with url = <tunnel>/hooks/actorhub and the events you handle: ["payment.completed", "license.created"], plus "identity.verified" for talent sign-up and "promotion.approved", "promotion.declined", "sale.attributed", "promotion.budget_low" for shop links (PLATFORM_KIT_EVENTS in the SDK lists them all); store the returned secret in ACTORHUB_WEBHOOK_SECRET. In test mode it is a TEST subscription (test: true) that never receives a real event.
+- Send a test event of the type you want to see: actorhub.webhooks.test(id, { eventType: 'payment.completed' }) / client.webhooks.test(id, event_type="payment.completed") (POST /webhooks/subscriptions/{webhook_id}/test). Confirm the route verified it with verifyWebhookV2 / verify_webhook_v2 and answered 2xx. Test events carry test: true. actorhub.webhooks.deliveries(id) / client.webhooks.deliveries(id) shows what the route answered.
+- The store side of a shop link, in test mode: actorhub.shopLinks.salesKeys.create() returns a TEST key and sampleCode; reportShopLinkSale({ salesKey, code: sampleCode, amount, orderRef }) answers like a paid sale with test: true and sends sale.attributed to the test subscription. Nothing is recorded.
 
 ## 7. Test-mode checks
 1. GET /consent/status (actorhub.keyStatus()): HTTP 200; log the key tier.

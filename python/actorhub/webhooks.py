@@ -163,6 +163,9 @@ PLATFORM_KIT_EVENTS = [
     WebhookEvents.PROMOTION_DECLINED,
     WebhookEvents.SALE_ATTRIBUTED,
     WebhookEvents.PROMOTION_BUDGET_LOW,
+    # One of your users became talent: data["end_user_ref"] says which.
+    WebhookEvents.IDENTITY_CREATED,
+    WebhookEvents.IDENTITY_VERIFIED,
 ]
 
 

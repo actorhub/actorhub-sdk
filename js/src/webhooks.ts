@@ -102,7 +102,9 @@ export const WebhookEvents = {
   SALE_ATTRIBUTED: 'sale.attributed',
   /** A shop link's budget fell under 20%. */
   PROMOTION_BUDGET_LOW: 'promotion.budget_low',
+  /** A person's identity was registered. `data` is `IdentityLifecycleData`. */
   IDENTITY_CREATED: 'identity.created',
+  /** They passed the live check and are listed. `data` is `IdentityLifecycleData`. */
   IDENTITY_VERIFIED: 'identity.verified',
   /** @deprecated Accepted in a subscription, but ACTORHUB does not send this event today. */
   IDENTITY_REJECTED: 'identity.rejected',
@@ -142,6 +144,9 @@ export const PLATFORM_KIT_EVENTS: WebhookEventType[] = [
   WebhookEvents.PROMOTION_DECLINED,
   WebhookEvents.SALE_ATTRIBUTED,
   WebhookEvents.PROMOTION_BUDGET_LOW,
+  // One of your users became talent: `data.end_user_ref` says which.
+  WebhookEvents.IDENTITY_CREATED,
+  WebhookEvents.IDENTITY_VERIFIED,
 ];
 
 /** A delivery's body, as sent. Keys stay snake_case. */
@@ -152,6 +157,8 @@ export interface WebhookEvent<D = Record<string, unknown>> {
   identity_id: string | null;
   license_id: string | null;
   data: D;
+  /** true on a delivery to a test subscription (a sample event, or a demo's). */
+  test?: boolean;
 }
 
 /** The delivery is not a genuine ACTORHUB webhook. */

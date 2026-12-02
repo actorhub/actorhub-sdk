@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+Versioned with `@actorhubai/platform-sdk` 0.8.0. No change to `mount`. The README and `AGENTS.md` name
+this version in their install commands, and `setOrigins` in test mode is described as it behaves.
+
 ## 0.7.9
 
 Versioned with `@actorhubai/platform-sdk` 0.7.9. No change to `mount`.
