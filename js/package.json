@@ -1,0 +1,65 @@
+{
+  "name": "@actorhubai/sdk",
+  "version": "0.7.6",
+  "description": "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/actorhubai/actorhub-sdk.git",
+    "directory": "js"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "AGENTS.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "actorhub",
+    "licensing",
+    "likeness",
+    "talent",
+    "consent",
+    "identity",
+    "verification",
+    "face-recognition",
+    "ai",
+    "deepfake"
+  ],
+  "author": "ActorHub.ai <admin@actorhub.ai>",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://actorhub.ai",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "eslint": "^8.0.0",
+    "msw": "^2.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.1.8"
+  }
+}

@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "actorhub"
+version = "0.7.6"
+description = "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated."
+readme = "README.md"
+license = { text = "Proprietary - see LICENSE" }
+requires-python = ">=3.9"
+authors = [
+    { name = "ActorHub.ai", email = "admin@actorhub.ai" }
+]
+keywords = [
+    "actorhub",
+    "licensing",
+    "likeness",
+    "talent",
+    "consent",
+    "identity",
+    "verification",
+    "face-recognition",
+    "ai",
+    "deepfake",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: Other/Proprietary License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.24.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.0.0",
+    "respx>=0.20.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://actorhub.ai"
+
+[tool.hatch.build.targets.wheel]
+packages = ["actorhub"]
+
+# Shipped inside the package so a coding agent finds it at actorhub/AGENTS.md.
+[tool.hatch.build.targets.wheel.force-include]
+"AGENTS.md" = "actorhub/AGENTS.md"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 88
+target-version = ["py39"]
+
+[tool.ruff]
+line-length = 88
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+warn_return_any = true
+warn_unused_configs = true

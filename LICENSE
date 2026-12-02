@@ -1,0 +1,24 @@
+ACTORHUB Platform SDK: Restricted Use License
+
+Copyright (c) ActorHub.ai
+
+This software is licensed only to platforms that ACTORHUB has approved and
+issued a private partner link and API key to. It is distributed only through
+that private link and is not open source.
+
+You may use and modify this SDK, and integrate it into your own systems,
+for the sole purpose of calling the ACTORHUB API under your active partner
+agreement. You may NOT:
+
+  1. Redistribute this SDK, in source or binary form, to any third party.
+  2. Publish this SDK to any public or third-party package registry
+     (npm, PyPI, JSR, jsdelivr, a public repository or similar).
+  3. Use this SDK after your partner agreement or link is terminated.
+  4. Reverse-engineer, document or replicate the API surface it reaches in
+     a way that would enable unlicensed access to ACTORHUB services.
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+For licensing inquiries: partners@actorhub.ai
