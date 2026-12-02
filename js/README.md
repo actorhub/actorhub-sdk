@@ -12,7 +12,15 @@ Every method authenticates with your platform API key (sent as `X-API-Key`).
 ## Installation
 
 From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
-access). Add to `.npmrc`, with a GitHub token that has `read:packages`:
+access). Each release carries the built package:
+
+```bash
+gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz
+```
+
+Or from the organisation's GitHub Packages registry. Add to `.npmrc`, with a GitHub token that has
+`read:packages`:
 
 ```
 @actorhubai:registry=https://npm.pkg.github.com
@@ -20,17 +28,11 @@ access). Add to `.npmrc`, with a GitHub token that has `read:packages`:
 ```
 
 ```bash
-npm install @actorhubai/sdk@0.7.7
+npm install @actorhubai/platform-sdk@0.7.8
 ```
 
-Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
-
-```bash
-npm install ./vendor/actorhubai-sdk-0.7.7.tgz
-```
-
-This SDK is private and licensed to approved partners only. It is not on public npm: the public
-`@actorhubai/sdk` there is an older, consent-check-only release. Do not install it for this.
+This SDK is private and licensed to approved partners only. The public `@actorhubai/sdk` on npm is
+a different package, the open consent client. Do not install it for this.
 
 Read the API key from the environment (`ACTORHUB_API_KEY`) on your server only. Never put it in
 browser code.
@@ -38,7 +40,7 @@ browser code.
 ## Quick start: the platform flow
 
 ```typescript
-import { ActorHub, PaymentRequiredError } from '@actorhubai/sdk';
+import { ActorHub, PaymentRequiredError } from '@actorhubai/platform-sdk';
 
 const client = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY! });
 
@@ -107,7 +109,7 @@ console.log(check.isValid, check.status, check.certificateNumber);
 Call these from your server only. A request that carries a browser `Origin` header is refused.
 
 ```typescript
-import { ActorHub, verifyWebhookV2 } from '@actorhubai/sdk';
+import { ActorHub, verifyWebhookV2 } from '@actorhubai/platform-sdk';
 
 const client = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY! });
 
@@ -263,7 +265,7 @@ const { key } = await client.shopLinks.salesKeys.create({ endUserRef: 'u-42' });
 On the store's server, no API key needed:
 
 ```typescript
-import { reportShopLinkSale } from '@actorhubai/sdk';
+import { reportShopLinkSale } from '@actorhubai/platform-sdk';
 await reportShopLinkSale({ salesKey: key, code: ahRef, amount: 129.9, currency: 'USD', orderRef: order.id });
 ```
 
@@ -296,7 +298,7 @@ A `t` more than 300 seconds from your clock is refused. Answer 401 when it fails
 
 ```typescript
 import express from 'express';
-import { verifyWebhookV2, constructWebhookEventV2, WebhookVerificationError } from '@actorhubai/sdk';
+import { verifyWebhookV2, constructWebhookEventV2, WebhookVerificationError } from '@actorhubai/platform-sdk';
 
 app.post('/hooks/actorhub', express.raw({ type: '*/*' }), (req, res) => {
   if (!verifyWebhookV2(req.body, req.get('X-ActorHub-Signature-V2'), process.env.ACTORHUB_WEBHOOK_SECRET!)) {
@@ -361,7 +363,7 @@ import {
   PaymentRequiredError,
   PermissionDeniedError,
   RateLimitError,
-} from '@actorhubai/sdk';
+} from '@actorhubai/platform-sdk';
 
 try {
   await client.createTalentVideo({ identityId, brief: '...' });
@@ -411,4 +413,4 @@ Proprietary: licensed only to approved ACTORHUB partners, not for redistribution
 ## Links
 
 - [API Reference](https://api.actorhub.ai/docs)
-- [npm](https://www.npmjs.com/package/@actorhubai/sdk)
+- [Repository and releases](https://github.com/actorhubai/actorhub-sdk)

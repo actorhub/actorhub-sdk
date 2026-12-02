@@ -16,17 +16,15 @@ From the private repository `github.com/actorhubai/actorhub-sdk` (we give your d
 access):
 
 ```bash
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.7#subdirectory=python"
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
 ```
 
-Or download the package from your ACTORHUB docs page into `vendor/` and install it from the file:
+The distribution is `actorhub-platform`; the import is `actorhub`. Each release also carries the
+built wheel (`actorhub_platform-0.7.8-py3-none-any.whl`).
 
-```bash
-pip install ./vendor/actorhub-0.7.7-py3-none-any.whl
-```
-
-This SDK is private and licensed to approved partners only. It is not on public PyPI: the public
-`actorhub` there is an older, consent-check-only release. Do not install it for this.
+This SDK is private and licensed to approved partners only. The public `actorhub` on PyPI is a
+different package, the open consent client, and provides a module of the same name: do not
+install it in the same environment.
 
 Read the API key from the environment (`ACTORHUB_API_KEY`) on your server only. Never put it in
 browser code.

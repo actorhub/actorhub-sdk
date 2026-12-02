@@ -2,14 +2,18 @@
 
 Mount ACTORHUB Platform Kit screens (marketplace, checkout, licences, creation, your admin
 panel) inside your web app. This is the browser half of the kit. The server half is
-`@actorhubai/sdk` (or the `actorhub` Python package), which mints the session url.
+`@actorhubai/platform-sdk` (or the `actorhub-platform` Python package), which mints the session
+url.
 
-Private package, licensed to approved partners only (see `LICENSE`). It is not on npm. Download
-it from your ACTORHUB docs page into `vendor/` and install it from the file:
+Private package, licensed to approved partners only (see `LICENSE`). It is not on public npm. It
+comes from the private repository `actorhubai/actorhub-sdk`, attached to each release:
 
 ```bash
-npm install ./vendor/actorhubai-embed-0.7.7.tgz
+gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
+npm install ./vendor/actorhubai-embed-0.7.8.tgz
 ```
+
+With the organisation's GitHub Packages registry in `.npmrc`: `npm install @actorhubai/embed@0.7.8`.
 
 A coding agent should read `AGENTS.md` in this package first.
 

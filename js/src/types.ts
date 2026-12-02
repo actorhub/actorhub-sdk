@@ -736,6 +736,7 @@ export interface SdkReleasedData {
   minimum: string | null;
   notes: string[];
   packages: Record<string, string>;
+  /** Where to get it: the release page in the private repository. */
   install: string;
 }
 

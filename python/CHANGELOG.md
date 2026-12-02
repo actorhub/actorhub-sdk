@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8
+
+The distribution is now `actorhub-platform` (it was `actorhub`). The import stays `from actorhub import ...`.
+Nothing else changed. The public `actorhub` on PyPI is a different package, the open consent client;
+uninstall it first if it is in the same environment, since both provide the `actorhub` module.
+
 ## 0.7.7
 
 Shop links: the talent's post links your user's product, and she earns a commission on every sale.

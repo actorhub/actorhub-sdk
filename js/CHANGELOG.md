@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.8
+
+The package is now `@actorhubai/platform-sdk` (it was `@actorhubai/sdk`). Nothing else changed: the same
+classes, methods and imports from the new name. The public `@actorhubai/sdk` on npm is a different package,
+the open consent client; keep the two apart.
+
+```diff
+- npm install @actorhubai/sdk
++ npm install @actorhubai/platform-sdk
+- import { ActorHub } from '@actorhubai/sdk'
++ import { ActorHub } from '@actorhubai/platform-sdk'
+```
+
 ## 0.7.7
 
 Shop links: the talent's post links your user's product, and she earns a commission on every sale.

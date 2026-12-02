@@ -3,9 +3,10 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.7.7.
+version 0.7.8.
 
-The server half is the server SDK (`@actorhubai/sdk` for Node, `actorhub` for Python). Its
+The server half is the server SDK (`@actorhubai/platform-sdk` for Node, `actorhub-platform` for
+Python). Its
 `AGENTS.md` has the whole integration, step by step. The developer's ACTORHUB docs page, the
 prompt it gives you ("Copy for AI agent") and the `agent.md` reference it links to are the source
 of truth: where this file disagrees with them, follow them. You need no other link.
@@ -15,14 +16,15 @@ of truth: where this file disagrees with them, follow them. You need no other li
 1. **No secrets in the browser.** This package never needs an API key. `ACTORHUB_API_KEY` and
    `ACTORHUB_WEBHOOK_SECRET` stay on the server, read from environment variables. Never put them
    in frontend code or a client bundle.
-2. **Install from the downloaded file.** The package is private and not on public npm. Install
-   it from the file the developer downloaded into `vendor/`:
+2. **Install from the private repository.** The package is private and not on public npm. It is
+   attached to each release of `actorhubai/actorhub-sdk`:
 
    ```bash
-   npm install ./vendor/actorhubai-embed-0.7.7.tgz
+   gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
+   npm install ./vendor/actorhubai-embed-0.7.8.tgz
    ```
 
-   If the file is not there, ask the developer to download it from the docs page.
+   If this machine has no access to the repository, ask the developer for it.
 3. **The url comes from your server.** A server route (for example `GET /api/actorhub/session`,
    behind the product's own login) mints a session with the server SDK and returns `{ url }` with
    `Cache-Control: no-store`. Mint a new one every time the screens open. Never store, cache or

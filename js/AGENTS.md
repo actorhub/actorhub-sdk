@@ -5,13 +5,14 @@ this product. ACTORHUB is a marketplace of verified real people who license thei
 content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, licenses, creation,
 talent signup, and an admin panel) inside this product, in its own look.
 
-This file ships inside both server SDKs: `@actorhubai/sdk` (Node/TypeScript) and `actorhub`
-(Python). Both are shown. It is written for SDK 0.7.7.
+This file ships inside both server SDKs: `@actorhubai/platform-sdk` (Node/TypeScript) and
+`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.7.8.
 
 **Source of truth.** The developer's ACTORHUB docs page, the prompt it gives you ("Copy for AI
 agent") and the `agent.md` reference it links to are the source of truth. Where this file
 disagrees with them, follow them. You do not need any other link: everything you need is in that
-prompt, that reference and the packages the developer downloaded.
+prompt, that reference and the private repository `actorhubai/actorhub-sdk`, whose `docs/` folder
+holds the same reference as Markdown.
 
 Never invent a key, an origin, a price, a user id, an endpoint, a field or a method name. Use only
 what the reference, this file and the package's README document.
@@ -38,9 +39,9 @@ Three pieces, all required:
    server, read from environment variables. Never put them in client bundles, frontend code,
    logs, prompts or the repository. Every Platform Kit call refuses a request that carries a
    browser `Origin` header (400): call it from server code only.
-2. **No public registry installs.** The packages are private. The `@actorhubai/sdk` on public npm
-   and `actorhub` on public PyPI are older, unrelated releases: do not install them. Install only
-   from the files the developer downloaded (step 1).
+2. **Install only the private packages.** They come from the private repository
+   `actorhubai/actorhub-sdk` (step 1). The public `@actorhubai/sdk` on npm and `actorhub` on PyPI
+   are a different product, the open consent client: do not install them for this integration.
 3. **Ask before spending money or changing account settings.** Never call these without the
    developer's explicit confirmation in this conversation: `license(...)`, `topUpWallet` /
    `top_up_wallet`, any `create*` call, `revenue.requestPayout` / `request_payout`, `embed.setOrigins`,
@@ -62,25 +63,26 @@ Three pieces, all required:
    `verify_webhook_signature` check only the legacy `X-ActorHub-Signature` header, which can be
    replayed. Do not use them in new code.
 
-## Step 1. Install from the downloaded files
+## Step 1. Install from the private repository
 
-The developer downloads the packages from their docs page. Put them in a `vendor/` folder at the
-root of the project (create it if it is missing) and install from the files:
+The packages live in the private GitHub repository `actorhubai/actorhub-sdk`, one tag and one
+release per version. The developer's GitHub account needs access to it; `gh auth status` tells
+you whether this machine is signed in.
 
 ```bash
-npm install ./vendor/actorhubai-sdk-0.7.7.tgz              # server, Node 18+
-pip install ./vendor/actorhub-0.7.7-py3-none-any.whl       # server, Python 3.9+
-npm install ./vendor/actorhubai-embed-0.7.7.tgz            # browser
+# JavaScript: the built packages are attached to each release
+gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz      # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.7.8.tgz             # browser
+
+# Python 3.9+: straight from the tag
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
 ```
 
-Use the exact file names in `vendor/`. If a file you need is not there, ask the developer to
-download it from the docs page; do not fetch the package from anywhere else.
-
-If the project already installs from our private repository (an `.npmrc` with
-`@actorhubai:registry=https://npm.pkg.github.com`, or a requirement on
-`git+https://github.com/actorhubai/actorhub-sdk.git`), keep that and pin the same version instead.
-Never install `@actorhubai/sdk` or `actorhub` from public npm or PyPI: those are an older, different
-release.
+If the project already installs from the organisation's GitHub Packages registry (an `.npmrc` with
+`@actorhubai:registry=https://npm.pkg.github.com`), keep that and pin the same version:
+`npm install @actorhubai/platform-sdk@0.7.8 @actorhubai/embed@0.7.8`. Never install
+`@actorhubai/sdk` or `actorhub` from public npm or PyPI for this integration.
 
 ## Step 2. Environment variables and one client
 
@@ -94,7 +96,7 @@ release.
 
 ```ts
 // server/actorhub.ts
-import { ActorHub } from '@actorhubai/sdk';
+import { ActorHub } from '@actorhubai/platform-sdk';
 export const actorhub = new ActorHub({
   apiKey: process.env.ACTORHUB_API_KEY!,
   // Once per process, when a newer SDK exists. Send it where the team looks.
@@ -241,7 +243,7 @@ the SDK and answer 401 when it fails.
 
 ```ts
 import express from 'express';
-import { verifyWebhookV2 } from '@actorhubai/sdk';
+import { verifyWebhookV2 } from '@actorhubai/platform-sdk';
 
 app.post('/hooks/actorhub', express.raw({ type: '*/*' }), (req, res) => {
   const ok = verifyWebhookV2(req.body, req.get('X-ActorHub-Signature-V2'), process.env.ACTORHUB_WEBHOOK_SECRET!);

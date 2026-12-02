@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.8
+
+Versioned with `@actorhubai/platform-sdk` 0.7.8 (the server SDK's new name). No change to `mount`.
+
 ## 0.7.7
 
 Versioned with `@actorhubai/sdk` 0.7.7. No change to `mount`.
