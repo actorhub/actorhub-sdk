@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+No API change. The repository is now `actorhub/actorhub-sdk` (the old address redirects), and
+support and licensing questions go to shilo@actorhub.ai. The install commands, the update notice
+and the LICENSE name both.
+
 ## 0.8.0
 
 Found by integrating from the repository alone, with no other source. Nothing you call today

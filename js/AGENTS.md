@@ -6,11 +6,11 @@ content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, li
 talent signup, and an admin panel) inside this product, in its own look.
 
 This file ships inside both server SDKs: `@actorhubai/platform-sdk` (Node/TypeScript) and
-`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.8.0,
+`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.8.1,
 the version of the package it ships in.
 
 **Source of truth.** The reference is the `docs/` folder of the private repository
-`actorhubai/actorhub-sdk` (every call, field, error, event and screen, as Markdown). This file is
+`actorhub/actorhub-sdk` (every call, field, error, event and screen, as Markdown). This file is
 the same integration as a checklist; where the two disagree, follow `docs/`. If the developer
 gave you a prompt from their ACTORHUB docs page ("Copy for AI agent"), it says the same and links
 the same reference as one file. You need no other link.
@@ -41,7 +41,7 @@ Three pieces, all required:
    logs, prompts or the repository. Every Platform Kit call refuses a request that carries a
    browser `Origin` header (400): call it from server code only.
 2. **Install only the private packages.** They come from the private repository
-   `actorhubai/actorhub-sdk` (step 1). The public `@actorhubai/sdk` on npm and `actorhub` on PyPI
+   `actorhub/actorhub-sdk` (step 1). The public `@actorhubai/sdk` on npm and `actorhub` on PyPI
    are a different product, the open consent client: do not install them for this integration.
 3. **Ask before spending money or changing account settings.** Never call these without the
    developer's explicit confirmation in this conversation: `license(...)`, `topUpWallet` /
@@ -66,18 +66,18 @@ Three pieces, all required:
 
 ## Step 1. Install from the private repository
 
-The packages live in the private GitHub repository `actorhubai/actorhub-sdk`, one tag and one
+The packages live in the private GitHub repository `actorhub/actorhub-sdk`, one tag and one
 release per version. The developer's GitHub account needs access to it; `gh auth status` tells
 you whether this machine is signed in.
 
 ```bash
 # The built packages are attached to each release
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
-npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz      # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.8.0.tgz             # browser
+npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz      # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.1.tgz             # browser
 
-pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl   # server, Python 3.9+
+pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl   # server, Python 3.9+
 ```
 
 For Python in a build that cannot keep a vendored wheel, install from the tag. pip runs plain
@@ -85,7 +85,7 @@ git, which uses the GitHub CLI's login only after `gh auth setup-git` (once per 
 
 ```bash
 gh auth setup-git
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
 ```
 
 Never install `@actorhubai/sdk` or `actorhub` from public npm or PyPI for this integration: they

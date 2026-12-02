@@ -12,12 +12,12 @@ client (`ActorHub`) and an async client (`AsyncActorHub`) are included, with the
 
 ## Installation
 
-From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
+From the private repository `github.com/actorhub/actorhub-sdk` (we give your developers read
 access). Each release carries the built wheel:
 
 ```bash
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.whl'
-pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl
+gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.whl'
+pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl
 ```
 
 `gh` must be signed in to a GitHub account that was given access (`gh auth login`). Or straight
@@ -26,7 +26,7 @@ from the tag; pip runs plain git, which uses the GitHub CLI's login only after
 
 ```bash
 gh auth setup-git
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
 ```
 
 The distribution is `actorhub-platform`; the import is `actorhub`. It ships type information

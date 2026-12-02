@@ -1,6 +1,6 @@
 # Documentation
 
-SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.1, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 Read them in this order the first time.
 

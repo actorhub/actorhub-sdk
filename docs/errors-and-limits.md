@@ -1,6 +1,6 @@
 # Errors and limits
 
-SDK 0.8.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.8.1, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 Errors come back as JSON with a stable `code` you can branch on and a human message. Branch on the code, never on the message text.
 

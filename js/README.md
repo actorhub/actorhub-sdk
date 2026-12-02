@@ -11,12 +11,12 @@ Every method authenticates with your platform API key (sent as `X-API-Key`).
 
 ## Installation
 
-From the private repository `github.com/actorhubai/actorhub-sdk` (we give your developers read
+From the private repository `github.com/actorhub/actorhub-sdk` (we give your developers read
 access). Each release carries the built package:
 
 ```bash
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz
+gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz
 ```
 
 `gh` must be signed in to a GitHub account that was given access (`gh auth login`).
@@ -417,5 +417,5 @@ Proprietary: licensed only to approved ACTORHUB partners, not for redistribution
 
 ## Links
 
-- The full reference: `docs/` in the repository `actorhubai/actorhub-sdk` (`docs/api-reference.md`, `docs/webhooks.md`)
-- [Repository and releases](https://github.com/actorhubai/actorhub-sdk)
+- The full reference: `docs/` in the repository `actorhub/actorhub-sdk` (`docs/api-reference.md`, `docs/webhooks.md`)
+- [Repository and releases](https://github.com/actorhub/actorhub-sdk)

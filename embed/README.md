@@ -6,11 +6,11 @@ panel) inside your web app. This is the browser half of the kit. The server half
 url.
 
 Private package, licensed to approved partners only (see `LICENSE`). It is not on public npm. It
-comes from the private repository `actorhubai/actorhub-sdk`, attached to each release:
+comes from the private repository `actorhub/actorhub-sdk`, attached to each release:
 
 ```bash
-gh release download v0.8.0 --repo actorhubai/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
-npm install ./vendor/actorhubai-embed-0.8.0.tgz
+gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
+npm install ./vendor/actorhubai-embed-0.8.1.tgz
 ```
 
 A coding agent should read `AGENTS.md` in this package first.

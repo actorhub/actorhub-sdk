@@ -97,7 +97,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.8.0';
+export const SDK_VERSION = '0.8.1';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {
@@ -266,7 +266,7 @@ export class ActorHub {
         console.warn(
           `[actorhub] SDK ${update.latest} is available (installed ${update.current})` +
             (update.required ? `; ${update.current} is no longer supported, update now.` : '.') +
-            ' Releases: https://github.com/actorhubai/actorhub-sdk/releases'
+            ' Releases: https://github.com/actorhub/actorhub-sdk/releases'
         );
       }
     } catch {

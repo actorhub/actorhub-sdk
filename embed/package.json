@@ -1,10 +1,10 @@
 {
   "name": "@actorhubai/embed",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Mount ACTORHUB Platform Kit screens in your web app: an iframe with events and auto-resize, plus a React component.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/actorhubai/actorhub-sdk.git",
+    "url": "git+https://github.com/actorhub/actorhub-sdk.git",
     "directory": "embed"
   },
   "publishConfig": {

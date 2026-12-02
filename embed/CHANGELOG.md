@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+Versioned with `@actorhubai/platform-sdk` 0.8.1. No change to `mount`. The install command names
+the repository `actorhub/actorhub-sdk`, and the LICENSE names shilo@actorhub.ai.
+
 ## 0.8.0
 
 Versioned with `@actorhubai/platform-sdk` 0.8.0. No change to `mount`. The README and `AGENTS.md` name

@@ -1,6 +1,6 @@
 # ACTORHUB Platform SDK
 
-Version **0.8.0** (2026-12-02). Private: shared with the developers of each partner platform, never published.
+Version **0.8.1** (2026-12-02). Private: shared with the developers of each partner platform, never published.
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -176,12 +176,12 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 
 ```bash
 # The built packages are attached to each release of the repository
-gh release download v0.8.0 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
 
-npm install ./vendor/actorhubai-platform-sdk-0.8.0.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.8.0.tgz           # browser
+npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.8.1.tgz           # browser
 
-pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
 
 `gh` must be signed in to a GitHub account that was given access to this repository
@@ -189,7 +189,7 @@ pip install ./vendor/actorhub_platform-0.8.0-py3-none-any.whl    # server, Pytho
 
 ```bash
 gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
 ```
 
 The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open
@@ -275,11 +275,8 @@ built packages attached and its notes.
 
 ### This release
 
-- Your server learns which of its users became talent: identity.created and identity.verified carry data.end_user_ref (your own id for the person), and are part of PLATFORM_KIT_EVENTS.
-- The store side of a shop link can be tried in test mode: a test sales key and a sample code answer like a paid sale and send sale.attributed with test: true. Nothing is recorded.
-- Errors: a flat error body keeps its code (rate_limit_exceeded), HTTP 409 is a ConflictError (demo_mode in test mode), and a refused sale carries the API code (bad_key, unknown_code, not_live, invalid). In Node, reportShopLinkSale now throws ActorHubError. In Python, fund_budget, set_shopify_secret and report_shop_link_sale return models instead of dicts.
-- webhooks.test takes the type of the sample event. Licences of demo checkouts read test: true. The Python package ships type information.
-- Install from the release assets (Node and Python); the docs name one way to do each thing.
+- No API change. The repository moved to github.com/actorhub/actorhub-sdk; the old address redirects, so nothing you installed breaks.
+- Support and licensing questions go to shilo@actorhub.ai.
 
 ## Support
 

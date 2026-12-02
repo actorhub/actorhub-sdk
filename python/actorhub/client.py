@@ -89,7 +89,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.8.0"
+SDK_VERSION = "0.8.1"
 
 logger = logging.getLogger("actorhub")
 
@@ -139,7 +139,7 @@ class _VersionNotice:
                 self._on_update_available(update)
             else:
                 logger.warning(
-                    "ACTORHUB SDK %s is available (installed %s)%s Releases: https://github.com/actorhubai/actorhub-sdk/releases",
+                    "ACTORHUB SDK %s is available (installed %s)%s Releases: https://github.com/actorhub/actorhub-sdk/releases",
                     update.latest,
                     update.current,
                     f"; {update.current} is no longer supported, update now." if update.required else ".",
