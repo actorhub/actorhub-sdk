@@ -29,7 +29,7 @@ Later keys are created, rotated and revoked in the admin `keys` screen of the Pl
 
 ## Test mode and live
 
-There is one base URL, `https://api.actorhub.ai/api/v1`, and one codebase. Test mode is a property of the account, not a different host or key prefix. In test mode you get the real catalogue, the real prices and the real screens, and nothing is charged. Build and review the whole integration against it. When you are ready to launch, ACTORHUB switches the account to live and your code does not change.
+There is one base URL, `https://api.actorhub.ai/api/v1`, and one codebase. Test mode is a property of the account, not a different host or key prefix. In test mode you get the real catalogue, the real prices and the real screens, and nothing is charged. Build and review the whole integration against it. When you are ready to launch, ACTORHUB switches the account to live. The integration you built stays as it is; what you add is your production settings: your domains and your production webhook address.
 
 | | Test mode | Live |
 |---|---|---|
