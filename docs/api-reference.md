@@ -1,6 +1,6 @@
 # REST API reference
 
-SDK 0.7.8, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## SDK and REST, side by side
 
@@ -1814,7 +1814,7 @@ The Platform Kit shows ACTORHUB screens inside your product, in your colors, log
 | `role` | string | yes | client for one of your users, or admin for a member of your own staff. |
 | `end_user.ref` | string (1 to 200) |  | Your own stable id for the person. Required when role is client. On an admin session it is the id of the staff member. |
 | `end_user.name` | string (max 200) |  | Their name. Stored and refreshed on each session. |
-| `end_user.email` | string (max 320) |  | Their email. Must look like an email address. |
+| `end_user.email` | string (max 320) |  | Their email, only once they have verified it with you. It opens their ACTORHUB account without a form, so it must be an address they control. |
 | `screens` | string[] (max 30) |  | The screens this session may open. The first one opens first. Leave it out for every screen of the role. A name that does not belong to the role is refused. |
 | `locale` | string |  | en or he. Default en. |
 | `ttl_minutes` | integer (5 to 720) |  | How long the session lasts. Default 60. |
@@ -1890,6 +1890,7 @@ Example response:
 ```
 
 - The first session for a new end_user.ref creates that end user on ACTORHUB. Licenses, negotiations and creations made in the screens are recorded on that end user, and webhooks carry end_user_ref.
+- Send end_user.email for anyone who may join as talent, and only an address the person has verified with you: it is what lets talent_signup open their ACTORHUB account with no form, and the account and its password reset follow that address. Keep ref stable for the person; it is the link to that account on every later visit, not the email.
 - A client session shows the person only their own records. An admin session shows your whole account.
 - Revoking the API key that minted a session ends the session on its next request.
 
@@ -4351,7 +4352,7 @@ Example response:
       "success": true,
       "description": null,
       "ip_address": "203.0.113.10",
-      "user_agent": "actorhub-js/0.7.8",
+      "user_agent": "actorhub-js/0.7.9",
       "request_id": "req_8f2k1m9x",
       "request_path": "/api/v1/identity/verify",
       "request_method": "POST",

@@ -45,7 +45,7 @@ const licence = {
 };
 
 describe('version', () => {
-  it('is 0.7.8', () => expect(SDK_VERSION).toBe('0.7.8'));
+  it('is 0.7.9', () => expect(SDK_VERSION).toBe('0.7.9'));
 });
 
 describe('embed', () => {

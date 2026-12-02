@@ -1,6 +1,6 @@
 # ACTORHUB Platform SDK
 
-Version **0.7.8** (2026-12-02). Private: shared with the developers of each partner platform, never published.
+Version **0.7.9** (2026-12-02). Private: shared with the developers of each partner platform, never published.
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -125,16 +125,56 @@ sequenceDiagram
   AH->>B: webhook sale.attributed, promotion.budget_low
 ```
 
+### A signed-in user of yours joins as talent
+
+No sign-up form and no extra code: the account is opened from what your server already sent.
+
+```mermaid
+sequenceDiagram
+  participant U as Your user (signed in to your product)
+  participant BE as Your server
+  participant AH as ACTORHUB
+  BE->>AH: embed.createSession(endUser: ref, name, email)
+  U->>AH: opens "Join as talent" (talent_signup)
+  alt joined before through you
+    AH-->>U: signed in by your ref
+  else no ACTORHUB account for that email
+    AH-->>U: account opened from ref, name and email, signed in
+  else the email already has an ACTORHUB account
+    U->>AH: signs in to it once (Google or password)
+    AH-->>AH: connected to your ref for next time
+  end
+  U->>AH: face photo and live check (always ours)
+  AH-->>U: event talent.signed_up (UI); their dashboard opens in talent_home
+  Note over U,AH: inside your page, signed in by a short-lived frame token, never a cookie
+```
+
+Send `email` in `endUser` for anyone who may join as talent (only an address they have verified with you), and keep `ref` stable for the person: the
+link to their ACTORHUB account is your `ref`, never the email. The account is the person's own (their
+consent and earnings live there), so they can also sign in on actorhub.ai directly, with Google or by
+setting a password through "forgot password".
+
+**No cookies inside your page.** Our pages run in an iframe on your domain, where a cookie of ours is
+a third-party cookie: Safari (every iPhone), Brave and Firefox in strict mode block it. So the
+screens never rely on one. When `talent_signup` signs the person in, and every time `talent_home`
+opens their dashboard, the frame gets a short-lived token in its address (the fragment, which no
+server or log sees). The page keeps it in that tab only, sends it as a bearer header, and renews it
+while the person works, for up to 8 hours. It opens the talent's own area and nothing else: no
+admin, credits, keys or account security. Nothing to build on your side.
+
+**In test mode** `talent_home` shows a sample talent (Lea, an AI character) read only, so you can
+walk the whole dashboard; payments, payouts and bank details are off there and work in live mode.
+
 ## Install
 
 ```bash
 # JavaScript: the built packages are attached to each release of the repository
-gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.7.8.tgz           # browser
+gh release download v0.7.9 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.7.9.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.7.9.tgz           # browser
 
 # Python 3.9+: straight from the tag (imported as actorhub)
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirectory=python"
 ```
 
 With the organisation's GitHub Packages registry instead:
@@ -144,7 +184,7 @@ With the organisation's GitHub Packages registry instead:
 @actorhubai:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 
-npm install @actorhubai/platform-sdk@0.7.8 @actorhubai/embed@0.7.8
+npm install @actorhubai/platform-sdk@0.7.9 @actorhubai/embed@0.7.9
 ```
 
 The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open
@@ -204,8 +244,8 @@ built packages attached and its notes.
 
 ### This release
 
-- The packages have new names, nothing else changed: @actorhubai/platform-sdk on npm (it was @actorhubai/sdk) and actorhub-platform for Python (it was actorhub; the import stays actorhub). The public @actorhubai/sdk and actorhub are a different package, the open consent client.
-- The SDK, its docs and every release now live in the private repository github.com/actorhubai/actorhub-sdk.
+- No API change. A partner's signed-in user joins as talent with no sign-up form: send endUser.email (an address they verified with you) and ref when you open the session; ACTORHUB opens or connects their account by ref.
+- The talent's dashboard (talent_home) opens inside your page with a short-lived frame token instead of a cookie, so it works in Safari and on iPhone. In test mode it shows a read-only sample talent dashboard.
 
 ## Support
 

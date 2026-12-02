@@ -27,8 +27,8 @@ function capture(path: string, answer: Record<string, unknown>, status = 201) {
 }
 
 describe('endUserRef (0.7.5)', () => {
-  it('is version 0.7.8', () => {
-    expect(SDK_VERSION).toBe('0.7.8');
+  it('is version 0.7.9', () => {
+    expect(SDK_VERSION).toBe('0.7.9');
   });
 
   it('license sends end_user_ref', async () => {

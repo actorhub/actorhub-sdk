@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.9
+
+No API change. The documentation now covers a partner's signed-in user joining as talent:
+
+- `endUser.email` (Python `end_user["email"]`) is recommended, and only an address the person verified with you: with it, a person who opens `talent_signup` gets their ACTORHUB account with no sign-up form, and is known by `ref` on later visits.
+- The talent's own dashboard (`talent_home`) opens inside your page with a short-lived frame token, not a cookie, so it works in Safari and on iPhone.
+- In test mode `talent_home` shows a read-only sample talent dashboard.
+
 ## 0.7.8
 
 The package is now `@actorhubai/platform-sdk` (it was `@actorhubai/sdk`). Nothing else changed: the same

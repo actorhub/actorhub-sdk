@@ -1176,9 +1176,17 @@ export type AdminScreen =
   | 'talent';
 
 export interface EmbedEndUser {
-  /** Your own id for the person. Required for a client session. */
+  /**
+   * Your own id for the person. Required for a client session. Keep it stable:
+   * it is the link to the ACTORHUB account they join as talent with.
+   */
   ref: string;
   name?: string;
+  /**
+   * Recommended. Lets `talent_signup` open the person's ACTORHUB account with
+   * no sign-up form. An email that already has an account is connected only
+   * after its owner signs in to it once.
+   */
   email?: string;
 }
 

@@ -85,7 +85,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.7.8"
+SDK_VERSION = "0.7.9"
 
 logger = logging.getLogger("actorhub")
 
@@ -884,6 +884,9 @@ class _EmbedSync:
     ) -> EmbedSession:
         """A session for one person. ``role`` is ``client`` (needs
         ``end_user={"ref": ...}``, optional ``name`` and ``email``) or ``admin``.
+        Send ``email`` for anyone who may join as talent: ``talent_signup``
+        then opens their ACTORHUB account with no sign-up form, and signs them
+        in by ``ref`` on later visits.
         ``screens`` limits what opens (default: all of the role's screens).
         ``locale`` en or he; ``ttl_minutes`` 5 to 720 (default 60)."""
         body = _session_payload(role, end_user, screens, locale, ttl_minutes)

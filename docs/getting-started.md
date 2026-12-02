@@ -1,25 +1,25 @@
 # Getting started
 
-SDK 0.7.8, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.7.9, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## The integration, as a checklist
 
 ## 1. Inspect the repo and install the private packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
 - The packages live in the private repository https://github.com/actorhubai/actorhub-sdk. Check that this machine can read it (gh auth status, or git ls-remote https://github.com/actorhubai/actorhub-sdk.git); if it cannot, ask the developer for access and stop.
-- Install only what this project needs, pinned to 0.7.8:
+- Install only what this project needs, pinned to 0.7.9:
 
 ```bash
 # JavaScript: the built packages are attached to each release of the repository
-gh release download v0.7.8 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.7.8.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.7.8.tgz           # browser
+gh release download v0.7.9 --repo actorhubai/actorhub-sdk --dir vendor --pattern '*.tgz'
+npm install ./vendor/actorhubai-platform-sdk-0.7.9.tgz    # server, Node 18+
+npm install ./vendor/actorhubai-embed-0.7.9.tgz           # browser
 
 # Python 3.9+: straight from the tag (imported as actorhub)
-pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirectory=python"
+pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.9#subdirectory=python"
 ```
 
-- If the project already uses the organisation's GitHub Packages registry (an .npmrc with @actorhubai:registry=https://npm.pkg.github.com), install @actorhubai/platform-sdk and @actorhubai/embed at 0.7.8 from it instead.
+- If the project already uses the organisation's GitHub Packages registry (an .npmrc with @actorhubai:registry=https://npm.pkg.github.com), install @actorhubai/platform-sdk and @actorhubai/embed at 0.7.9 from it instead.
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.
 
 ## 2. Environment variables
@@ -40,6 +40,7 @@ pip install "git+https://github.com/actorhubai/actorhub-sdk.git@v0.7.8#subdirect
 - Call POST /agent/embed/sessions through the SDK (actorhub.embed.createSession / client.embed.create_session) with:
   - role: 'client' (mint 'admin' only on a separate staff-only route, checked on the server)
   - endUser: { ref: String(currentUser.id), name: currentUser.name, email: currentUser.email }
+  - Always send email when you have it: talent_signup uses ref + email to open the person's ACTORHUB account with no sign-up form, and signs them in by ref on later visits.
   - locale: 'en' (or 'he')
   - ttlMinutes: 60 (5 to 720)
 - Return { url } with Cache-Control: no-store. Never store, cache or log the session url.
