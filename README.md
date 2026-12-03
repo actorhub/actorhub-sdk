@@ -245,8 +245,8 @@ Cursor, Copilot).
 
 - **You create the key, on your own account.** Open an ACTORHUB account with an address your team
   shares, tell us that address, and once it is approved create the key at
-  https://actorhub.ai/settings?tab=developer (Settings, Developer, "Platform key"). It is shown
-  once. ACTORHUB never sees it and never sends a key by email or chat.
+  https://actorhub.ai/settings?tab=developer (Profile settings, Developer,
+  "Platform key"). It is shown once. ACTORHUB never sees it and never sends a key by email or chat.
 - **The API key is a server secret.** Keep it in an environment variable on your server. Never
   send it to a browser, a client bundle or a log. Calls that carry a browser `Origin` header are
   refused.

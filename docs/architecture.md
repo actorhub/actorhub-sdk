@@ -13,7 +13,7 @@ You own sign-in and product access. ACTORHUB owns identity checks, recorded cons
 | 3 | ACTORHUB screens | Run the flow for that user: search, price, pay, license, create. Identity checks, recorded consent and payment happen here, not on your servers | `actorhub.ai/embed/platform` |
 | 4 | ACTORHUB to your server | Signed, timestamped webhooks for every payment, license, offer and creation. This is what you grant access from | `X-ActorHub-Signature-V2` |
 
-The README of the repository draws the same four pieces, a licence purchase, a shop link and a talent joining, as diagrams.
+The README of the repository draws the same four pieces, a license purchase, a shop link and a talent joining, as diagrams.
 
 There are two ways to integrate, and they combine. **Embedded screens** (the Platform Kit) put the whole flow in your product in days: search, profile, checkout, offers, licenses, creation, talent signup and your team's admin, in your colours, with no ACTORHUB name on them. The **REST API** and the server SDK let your own backend and UI do the same things call by call. Most platforms start with the screens and use the API for sessions, webhooks and reporting.
 
@@ -21,7 +21,7 @@ There are two ways to integrate, and they combine. **Embedded screens** (the Pla
 
 - **Your users never open an ACTORHUB account to buy.** You pass your own stable id for each person (`endUser.ref`). Every license, offer and creation is recorded on your account and on that person.
 - **The server is the authority.** Prices, eligibility, license validity and payment status are decided by ACTORHUB's server. Nothing sent from a browser can change them.
-- **Money.** In the embedded checkout the end user pays ACTORHUB directly and the person is paid from that. For server-side licensing you prepay a wallet in US dollars. You earn a share of every licence sold on the marketplace for a talent who joined through you, of every licence your users buy in your screens, and more when both are yours. The rate is agreed with you, prices are never raised for it, and every share is reported in the API and the admin screens.
+- **Money.** In the embedded checkout the end user pays ACTORHUB directly and the person is paid from that. For server-side licensing you prepay a wallet in US dollars. You earn a share of every license sold on the marketplace for a talent who joined through you, of every license your users buy in your screens, and more when both are yours. The rate is agreed with you, prices are never raised for it, and every share is reported in the API and the admin screens.
 
 ## A user of yours who joins as talent
 

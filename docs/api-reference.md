@@ -1910,7 +1910,7 @@ Example response:
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `theme.logo_url` | string \| null |  | Your logo, an https address. |
-| `theme.brand_name` | string \| null |  | Your platform name, printed on certificates of licences bought on your screens. |
+| `theme.brand_name` | string \| null |  | Your platform name, printed on certificates of licenses bought on your screens. |
 | `theme.colors` | object |  | Six colors as #rrggbb: primary, background, surface, text, muted, accent. |
 | `theme.font` | string |  | A Google Fonts family name. Default Inter. |
 | `theme.radius` | integer |  | Corner radius in pixels, 0 to 32. Default 10. |
@@ -1980,7 +1980,7 @@ Example response:
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `logo_url` | string (max 1000) \| null |  | An https address. null or an empty string removes the logo. |
-| `brand_name` | string (max 60) \| null |  | Your platform name as brands know it. A certificate of a licence bought on your screens reads "Purchased on <brand_name>", issued and guaranteed by ACTORHUB. Plain text. Not set: your account name is used. |
+| `brand_name` | string (max 60) \| null |  | Your platform name as brands know it. A certificate of a license bought on your screens reads "Purchased on <brand_name>", issued and guaranteed by ACTORHUB. Plain text. Not set: your account name is used. |
 | `colors` | object |  | Any of primary, background, surface, text, muted, accent. Each is #rgb or #rrggbb. An unknown key is refused. |
 | `font` | string (max 60) |  | A Google Fonts family name: letters, digits and spaces. |
 | `radius` | integer |  | Whole pixels, 0 to 32. |
@@ -2455,7 +2455,7 @@ Example response:
   "up_to_credits": 204.0,
   "charged": "up_to_credits held now; the unused part comes back when the video is done, all of it if it fails",
   "check_with": "check_creation",
-  "licence_note": "This is made under the terms this person set on ACTORHUB. Publishing it commercially is a licence, agreed on their profile.",
+  "licence_note": "This is made under the terms this person set on ACTORHUB. Publishing it commercially is a license, agreed on their profile.",
   "profile": "https://actorhub.ai/marketplace/7c9e6679-7425-40de-944b-e07fc1f90ae7"
 }
 ```

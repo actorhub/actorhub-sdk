@@ -8,7 +8,7 @@ The API key belongs to an ACTORHUB account, and that account is your platform: l
 
 1. **Open an account** at https://actorhub.ai with an address your team shares (a group mailbox is better than one person's address: the account outlives whoever set it up).
 2. **Tell ACTORHUB that address.** We approve it for Platform Kit access. Until then the account cannot create a platform key.
-3. **Create the key yourself**: https://actorhub.ai/settings?tab=developer (Settings, Developer, "Platform key"). It is shown once. ACTORHUB never sees it and never sends a key by email or chat.
+3. **Create the key yourself**: https://actorhub.ai/settings?tab=developer (Profile settings, Developer, "Platform key"). It is shown once. ACTORHUB never sees it and never sends a key by email or chat.
 4. **Store it as a server secret** in `ACTORHUB_API_KEY`.
 
 Later keys are created, rotated and revoked in the admin `keys` screen of the Platform Kit, or on the same settings page. Revoking a key stops its calls at once, and every session minted with it stops on its next request. If a key was ever pasted somewhere it should not be, revoke it and create another: nothing else has to change.
@@ -23,7 +23,7 @@ Later keys are created, rotated and revoked in the admin `keys` screen of the Pl
 | **Sales key** (`ahsk_...`) | Your user's store | Reports the orders a shop link brought. It can report sales and nothing else |
 
 - A key acts for its account. If the account is suspended or closed, its keys answer `401`.
-- The key ACTORHUB approves for you is a partner key. The Platform Kit calls (sessions, licences, revenue, shop links) need it; an ordinary account key answers `403`.
+- The key ACTORHUB approves for you is a partner key. The Platform Kit calls (sessions, licenses, revenue, shop links) need it; an ordinary account key answers `403`.
 - Every response carries an `X-Request-ID` header. Send it to support with any question about a specific call.
 - ACTORHUB counts each key's calls per day, the calls that failed and the sessions it opened. When something looks wrong on your side, support can see what your server sent.
 
