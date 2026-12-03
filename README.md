@@ -23,15 +23,15 @@ set their own prices. Your platform gets that catalogue, and the legal and finan
 behind it, inside its own product and in its own look:
 
 - **Real people, licensed.** Your users search verified talent by look, country, language and
-  price, buy a licence for a defined use and period, and create content with that person. Every
-  licence has a public verification link.
+  price, buy a license for a defined use and period, and create content with that person. Every
+  license has a public verification link.
 - **Consent enforced, not promised.** A talent's terms are checked before anything is generated.
   Requests outside the terms go to the talent, who approves or declines.
 - **Payments handled for you.** Your users pay ACTORHUB inside the embedded checkout. ACTORHUB is
   the merchant of record: it charges the buyer, pays the talent and handles refunds. Your
   platform never holds money and never tops anything up. You earn a share of the revenue your
   users and the talent you bring generate, under your agreement with ACTORHUB.
-- **Social posts and shop links.** A licence can include a post on the talent's own Instagram
+- **Social posts and shop links.** A license can include a post on the talent's own Instagram
   (reel or story). The buyer can add a shop link: the post carries a tracked link to the buyer's
   product, and the talent earns a commission on every sale it brings, from a budget the buyer
   loads in advance. The talent approves or declines every shop link before it goes live.
@@ -43,9 +43,9 @@ behind it, inside its own product and in its own look:
 | Party | Role |
 |---|---|
 | Your platform | Hosts the screens in its product, mints a session per signed-in user, receives webhooks, grants access in its own product |
-| Your users (buyers) | Search, negotiate, buy licences, create content, run shop links. They pay ACTORHUB in the checkout screen |
+| Your users (buyers) | Search, negotiate, buy licenses, create content, run shop links. They pay ACTORHUB in the checkout screen |
 | Talent | Verified people who set their terms and prices, approve requests, post and earn |
-| ACTORHUB | Identity checks, consent records, pricing, checkout and payments (via PayMe), talent payouts, licence verification |
+| ACTORHUB | Identity checks, consent records, pricing, checkout and payments (via PayMe), talent payouts, license verification |
 
 ## How it works
 
@@ -61,7 +61,7 @@ flowchart LR
     PAY["Checkout<br/>PayMe"]
     TAL["Talent<br/>consent and approvals"]
   end
-  BE -- "X-API-Key (server only)<br/>create session, read licences, revenue" --> API
+  BE -- "X-API-Key (server only)<br/>create session, read licenses, revenue" --> API
   FE -- "fetch session url" --> BE
   FE -- "iframe with the session url" --> UI
   UI -- "postMessage events (UI only)" --> FE
@@ -79,7 +79,7 @@ Three pieces, all on your side:
 3. **One webhook endpoint** that verifies the signature and grants access. Webhooks are the source
    of truth; browser events are for the interface only.
 
-### A licence purchase
+### A license purchase
 
 ```mermaid
 sequenceDiagram
@@ -96,7 +96,7 @@ sequenceDiagram
   FE->>AH: iframe: search, profile, checkout
   U->>AH: pays ACTORHUB in the checkout (PayMe)
   alt the use is within the talent's terms
-    AH-->>AH: licence issued
+    AH-->>AH: license issued
   else outside the terms
     AH->>T: request
     T-->>AH: approves or declines
@@ -114,7 +114,7 @@ sequenceDiagram
   participant AH as ACTORHUB
   participant T as Talent
   participant S as Buyer's store
-  B->>AH: buys a licence with a post and a shop link (product, commission)
+  B->>AH: buys a license with a post and a shop link (product, commission)
   AH->>T: asks for approval
   T-->>AH: approves (webhook promotion.approved) or declines
   B->>AH: loads a commission budget (PayMe)
@@ -250,7 +250,7 @@ Cursor, Copilot).
 - **The API key is a server secret.** Keep it in an environment variable on your server. Never
   send it to a browser, a client bundle or a log. Calls that carry a browser `Origin` header are
   refused.
-- **The key your approved account creates is a partner key.** The Platform Kit calls (sessions, licences,
+- **The key your approved account creates is a partner key.** The Platform Kit calls (sessions, licenses,
   revenue, shop links) need it; an ordinary account key answers `403`.
 - **Test mode** reads the real catalogue and prices and writes nothing that costs money. Paid
   calls answer `409 demo_mode` (a `ConflictError` in the SDK: expected, do not retry). Webhook
