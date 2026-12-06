@@ -182,13 +182,13 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 
 ## Install
 
-The packages are attached to the GitHub Release of each version and download with no GitHub login:
+The packages are on npm and PyPI. Each version is also attached to its GitHub Release here:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz    # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz    # browser
+npm install @actorhubai/sdk@0.10.0    # server, Node 18+
+npm install @actorhubai/embed@0.10.0    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl    # server, Python 3.9+
+pip install actorhub==0.10.0    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
@@ -201,7 +201,7 @@ Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a 
 request, a live key after approval ([Keys, test mode and going live](#keys-test-mode-and-going-live)).
 
 From 0.10.0 the SDK is published as `@actorhubai/sdk` (npm) and `actorhub` (PyPI), replacing the
-earlier consent client of the same names. The release links above work today.
+earlier consent client of the same names.
 
 Then, on your server:
 

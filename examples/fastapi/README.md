@@ -10,10 +10,8 @@ static/index.html    mounts the screens with the embed's plain-JS mount(), no bu
 ## Run it
 
 You need Python 3.9 or newer and a test key (see [docs/accounts-keys-and-test-mode.md](../../docs/accounts-keys-and-test-mode.md)).
-`requirements.txt` installs the SDK (`actorhub`, imported as `actorhub`) from this repository's
-GitHub Release, with no login: it points at the release this example came with. That address works
-today. Once the version is published on PyPI, `pip install actorhub` works as well. Until then, keep the release
-address: the name on PyPI still holds an older package.
+`requirements.txt` installs the SDK from PyPI (`actorhub`, imported as `actorhub`), pinned to the
+version this example came with.
 
 ```bash
 cd examples/fastapi

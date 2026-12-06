@@ -11,8 +11,8 @@
     "node": ">=18.18"
   },
   "dependencies": {
-    "@actorhubai/embed": "https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz",
-    "@actorhubai/sdk": "https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz",
+    "@actorhubai/embed": "0.10.0",
+    "@actorhubai/sdk": "0.10.0",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

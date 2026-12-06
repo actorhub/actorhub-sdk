@@ -9,10 +9,10 @@ Runnable versions of this page: [examples/nextjs-app-router](https://github.com/
 ## 1. Install
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz    # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz    # browser
+npm install @actorhubai/sdk@0.10.0    # server, Node 18+
+npm install @actorhubai/embed@0.10.0    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl    # server, Python 3.9+
+pip install actorhub==0.10.0    # server, Python 3.9+
 ```
 
 ## 2. Get a test key

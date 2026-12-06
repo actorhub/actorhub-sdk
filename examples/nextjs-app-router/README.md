@@ -12,11 +12,8 @@ app/hooks/actorhub/route.ts         POST: verifies the webhook signature, grants
 ## Run it
 
 You need Node 18.18 or newer and a test key (see [docs/accounts-keys-and-test-mode.md](../../docs/accounts-keys-and-test-mode.md)).
-`npm install` downloads both SDK packages (`@actorhubai/sdk` and `@actorhubai/embed`) from this
-repository's GitHub Release, with no login: `package.json` points at the release this example came
-with. Those release addresses work today. Once the packages are published on npm, plain versions
-(`npm install @actorhubai/sdk @actorhubai/embed`) work as well. Until then, keep the release
-addresses: the name on npm still holds an older package.
+`npm install` installs both SDK packages (`@actorhubai/sdk` and `@actorhubai/embed`) from npm,
+at the version this example came with.
 
 ```bash
 cd examples/nextjs-app-router
