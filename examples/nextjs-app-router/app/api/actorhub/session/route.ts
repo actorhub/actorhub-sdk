@@ -15,7 +15,8 @@ export async function GET() {
       role: 'client',
       // ref is your own stable id for the person. Send an email you verified: talent_signup uses it.
       endUser: { ref: String(user.id), name: user.name, email: user.email },
-      screens: ['marketplace', 'talent', 'checkout', 'licenses'],
+      // Buying, then the talent's side: join as talent, and their dashboard.
+      screens: ['marketplace', 'talent', 'checkout', 'licenses', 'talent_signup', 'talent_home'],
       locale: 'en',
       ttlMinutes: 60,
     })

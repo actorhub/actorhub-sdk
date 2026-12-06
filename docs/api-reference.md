@@ -1874,7 +1874,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/embed/sessions \
   -d '{
     "role": "client",
     "end_user": { "ref": "u-42", "name": "Dana Levi", "email": "dana@example.com" },
-    "screens": ["marketplace", "talent", "checkout", "negotiations", "licenses", "create"],
+    "screens": ["marketplace", "talent", "checkout", "negotiations", "licenses", "create", "talent_signup", "talent_home"],
     "locale": "en",
     "ttl_minutes": 60
   }'
@@ -1887,7 +1887,8 @@ const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 const { url, expiresAt } = await actorhub.embed.createSession({
   role: 'client',
   endUser: { ref: 'u-42', name: 'Dana Levi', email: 'dana@example.com' },
-  screens: ['marketplace', 'talent', 'checkout', 'negotiations', 'licenses', 'create'],
+  // The buyer's side, then the talent's: join as talent, and their dashboard.
+  screens: ['marketplace', 'talent', 'checkout', 'negotiations', 'licenses', 'create', 'talent_signup', 'talent_home'],
   locale: 'en',
   ttlMinutes: 60,
 })
@@ -1901,7 +1902,8 @@ client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
 session = client.embed.create_session(
     "client",
     end_user={"ref": "u-42", "name": "Dana Levi", "email": "dana@example.com"},
-    screens=["marketplace", "talent", "checkout", "negotiations", "licenses", "create"],
+    # The buyer's side, then the talent's: join as talent, and their dashboard.
+    screens=["marketplace", "talent", "checkout", "negotiations", "licenses", "create", "talent_signup", "talent_home"],
     locale="en",
     ttl_minutes=60,
 )
