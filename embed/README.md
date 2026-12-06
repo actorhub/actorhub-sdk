@@ -5,12 +5,11 @@ panel) inside your web app. This is the browser half of the kit. The server half
 `@actorhubai/platform-sdk` (or the `actorhub-platform` Python package), which mints the session
 url.
 
-Private package, licensed to approved partners only (see `LICENSE`). It is not on public npm. It
-comes from the private repository `actorhub/actorhub-sdk`, attached to each release:
+Open source under the MIT license (see `LICENSE`). Install it straight from the GitHub Release of
+this version in the public repository `actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
-npm install ./vendor/actorhubai-embed-0.8.1.tgz
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz
 ```
 
 A coding agent should read `AGENTS.md` in this package first.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+Versioned with `@actorhubai/platform-sdk` 0.9.0. No change to `mount`. Open source under the MIT
+license; the repository `actorhub/actorhub-sdk` is public, and the install command downloads the
+package from its GitHub Release with no GitHub login. A plain `npm install` in a clean copy of this
+folder works again (vite pinned to 7, `package-lock.json` included).
+
 ## 0.8.1
 
 Versioned with `@actorhubai/platform-sdk` 0.8.1. No change to `mount`. The install command names

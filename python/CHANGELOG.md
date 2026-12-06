@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+No API change. The SDK is open source under the MIT license, and the repository
+`actorhub/actorhub-sdk` is public. Install the wheel straight from the GitHub Release of each
+version, or from the tag, with no GitHub login. An API key is still issued by ACTORHUB: a test key
+on request, a live key after approval.
+
 ## 0.8.1
 
 No API change. The repository is now `actorhub/actorhub-sdk` (the old address redirects), and

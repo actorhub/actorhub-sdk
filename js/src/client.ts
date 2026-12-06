@@ -97,7 +97,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.8.1';
+export const SDK_VERSION = '0.9.0';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {

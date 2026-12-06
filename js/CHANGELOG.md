@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0
+
+No API change. The SDK is open source under the MIT license, and the repository
+`actorhub/actorhub-sdk` is public. Install straight from the GitHub Release of each version, with
+no GitHub login. An API key is still issued by ACTORHUB: a test key on request, a live key after
+approval.
+
+A plain `npm install` in a clean copy of this folder works again. It used to stop with an internal
+npm error: vite 8, pulled in by vitest, declares optional peers whose own peers resolve to the
+newest vitest, which conflicts with the vitest 4 used here. vite is now pinned to 7 for the whole
+tree, and `package-lock.json` is part of the package source. The unused ESLint setup (no config,
+and ESLint 8 is out of support) and its `lint` script are gone.
+
 ## 0.8.1
 
 No API change. The repository is now `actorhub/actorhub-sdk` (the old address redirects), and

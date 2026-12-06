@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "actorhub-platform"
-version = "0.8.1"
+version = "0.9.0"
 description = "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated."
 readme = "README.md"
-license = { text = "Proprietary - see LICENSE" }
+license = { text = "MIT" }
 requires-python = ">=3.9"
 authors = [
     { name = "ActorHub.ai", email = "admin@actorhub.ai" }
@@ -27,7 +27,7 @@ keywords = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: Other/Proprietary License",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",

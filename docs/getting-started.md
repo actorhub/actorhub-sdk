@@ -1,50 +1,43 @@
 # Getting started
 
-SDK 0.8.1, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Install
 
-The SDK is private. It lives in https://github.com/actorhub/actorhub-sdk: the source, one tag and release per version with the built packages attached, and this reference as Markdown in docs/. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
+The SDK is open source under the MIT license. It lives in the public repository https://github.com/actorhub/actorhub-sdk: the source, one tag and GitHub Release per version with the built packages attached, and this reference as Markdown in docs/. The packages download straight from the release, with no GitHub login. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
 
 ```bash
-# The built packages are attached to each release of the repository
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
 
-npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.8.1.tgz           # browser
-
-pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
 
-gh must be signed in to an account that was given access to the repository (gh auth login). Python straight from the tag, for a build that cannot keep a vendored wheel:
+Python also installs straight from the tag:
 
 ```bash
-gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
 ```
+
+Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on request, a live key after approval.
 
 ## The integration, as a checklist
 
-## 1. Inspect the repo and install the private packages
+## 1. Inspect the repo and install the SDK packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
-- The packages live in the private repository https://github.com/actorhub/actorhub-sdk. Check that this machine can read it (gh auth status, or git ls-remote https://github.com/actorhub/actorhub-sdk.git); if it cannot, ask the developer for access and stop.
-- Install only what this project needs, pinned to 0.8.1:
+- Install only what this project needs, pinned to 0.9.0. The packages are attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk, and download with no GitHub login:
 
 ```bash
-# The built packages are attached to each release of the repository
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
 
-npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.8.1.tgz           # browser
-
-pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
 
-- gh must be signed in to an account with access (gh auth login). For Python in a build that cannot vendor the wheel, install from the tag instead:
+- For Python, the same version also installs from the tag:
 
 ```bash
-gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
 ```
 
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.

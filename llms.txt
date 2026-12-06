@@ -1,0 +1,29 @@
+# ACTORHUB Platform SDK 0.9.0
+
+> Open source (MIT) SDK that puts real, verified, licensed people inside an AI creation platform: search, price and license their likeness, create with them, and let your creators join as talent. Node and Python on the server, a browser package for the embedded screens.
+
+Every file below is plain Markdown at a raw URL. llms-full.txt is all of the docs in one file.
+
+## Start here
+- [README](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/README.md): what the SDK does, install, repository layout
+- [AGENTS.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/AGENTS.md): how a coding agent should approach an integration
+- [llms-full.txt](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/llms-full.txt): the complete reference in one file
+
+## Reference
+- [Documentation](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/README.md)
+- [Accounts, keys and test mode](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/accounts-keys-and-test-mode.md)
+- [REST API reference](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/api-reference.md)
+- [Architecture](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/architecture.md)
+- [Embedded screens](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/embedded-screens.md)
+- [Errors and limits](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/errors-and-limits.md)
+- [Getting started](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/getting-started.md)
+- [Security and going live](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/security-and-go-live.md)
+- [Webhooks](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/docs/webhooks.md)
+
+## Packages
+- [js/AGENTS.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/js/AGENTS.md): Node server SDK: the step-by-step checklist for a coding agent
+- [js/README.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/js/README.md): Node server SDK (@actorhubai/platform-sdk): every call with examples
+- [python/AGENTS.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/python/AGENTS.md): Python server SDK: the step-by-step checklist for a coding agent
+- [python/README.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/python/README.md): Python server SDK (actorhub-platform): every call with examples
+- [embed/AGENTS.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/embed/AGENTS.md): Browser package: the step-by-step checklist for a coding agent
+- [embed/README.md](https://raw.githubusercontent.com/actorhub/actorhub-sdk/main/embed/README.md): Browser package (@actorhubai/embed): mounting the embedded screens

@@ -11,18 +11,18 @@ Every method authenticates with your platform API key (sent as `X-API-Key`).
 
 ## Installation
 
-From the private repository `github.com/actorhub/actorhub-sdk` (we give your developers read
-access). Each release carries the built package:
+Straight from the GitHub Release of this version in the public repository
+`github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern 'actorhubai-platform-sdk-*.tgz'
-npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz
 ```
 
-`gh` must be signed in to a GitHub account that was given access (`gh auth login`).
+The public `@actorhubai/sdk` on npm is a different package, the open consent client. Do not
+install it for this.
 
-This SDK is private and licensed to approved partners only. The public `@actorhubai/sdk` on npm is
-a different package, the open consent client. Do not install it for this.
+The code is open source under the MIT license. To call the API you need an API key, issued by
+ACTORHUB: a test key on request (shilo@actorhub.ai), a live key after approval.
 
 Read the API key from the environment (`ACTORHUB_API_KEY`) on your server only. Never put it in
 browser code.
@@ -413,7 +413,7 @@ webhook endpoint also receives `sdk.released` when we publish a version, whateve
 
 ## License
 
-Proprietary: licensed only to approved ACTORHUB partners, not for redistribution. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ## Links
 

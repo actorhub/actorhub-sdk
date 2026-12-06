@@ -89,7 +89,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.8.1"
+SDK_VERSION = "0.9.0"
 
 logger = logging.getLogger("actorhub")
 

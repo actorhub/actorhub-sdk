@@ -3,12 +3,12 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.8.1, the version of the package it ships in.
+version 0.9.0, the version of the package it ships in.
 
 The server half is the server SDK (`@actorhubai/platform-sdk` for Node, `actorhub-platform` for
 Python). Its
 `AGENTS.md` has the whole integration, step by step. The reference is the `docs/` folder of the
-private repository `actorhub/actorhub-sdk`: where this file disagrees with it, follow `docs/`.
+public repository `actorhub/actorhub-sdk`: where this file disagrees with it, follow `docs/`.
 You need no other link.
 
 ## Rules you must keep
@@ -16,15 +16,12 @@ You need no other link.
 1. **No secrets in the browser.** This package never needs an API key. `ACTORHUB_API_KEY` and
    `ACTORHUB_WEBHOOK_SECRET` stay on the server, read from environment variables. Never put them
    in frontend code or a client bundle.
-2. **Install from the private repository.** The package is private and not on public npm. It is
-   attached to each release of `actorhub/actorhub-sdk`:
+2. **Install from the GitHub Release.** The package is attached to each release of the public
+   repository `actorhub/actorhub-sdk`, and downloads with no GitHub login:
 
    ```bash
-   gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern 'actorhubai-embed-*.tgz'
-   npm install ./vendor/actorhubai-embed-0.8.1.tgz
+   npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz
    ```
-
-   If this machine has no access to the repository, ask the developer for it.
 3. **The url comes from your server.** A server route (for example `GET /api/actorhub/session`,
    behind the product's own login) mints a session with the server SDK and returns `{ url }` with
    `Cache-Control: no-store`. Mint a new one every time the screens open. Never store, cache or

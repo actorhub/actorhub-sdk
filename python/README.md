@@ -12,28 +12,26 @@ client (`ActorHub`) and an async client (`AsyncActorHub`) are included, with the
 
 ## Installation
 
-From the private repository `github.com/actorhub/actorhub-sdk` (we give your developers read
-access). Each release carries the built wheel:
+Straight from the GitHub Release of this version in the public repository
+`github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.whl'
-pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl
 ```
 
-`gh` must be signed in to a GitHub account that was given access (`gh auth login`). Or straight
-from the tag; pip runs plain git, which uses the GitHub CLI's login only after
-`gh auth setup-git` (once per machine):
+Or from the tag:
 
 ```bash
-gh auth setup-git
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
 ```
 
 The distribution is `actorhub-platform`; the import is `actorhub`. It ships type information
 (`py.typed`).
 
-This SDK is private and licensed to approved partners only. The public `actorhub` on PyPI is a
-different package, the open consent client, and provides a module of the same name: do not
+The code is open source under the MIT license. To call the API you need an API key, issued by
+ACTORHUB: a test key on request (shilo@actorhub.ai), a live key after approval.
+
+The public `actorhub` on PyPI is a different package, the open consent client, and provides a module of the same name: do not
 install it in the same environment.
 
 Read the API key from the environment (`ACTORHUB_API_KEY`) on your server only. Never put it in
@@ -388,4 +386,4 @@ logs one warning on the `actorhub` logger without it. Your webhook endpoint also
 
 ## License
 
-Proprietary: licensed only to approved ACTORHUB partners, not for redistribution. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

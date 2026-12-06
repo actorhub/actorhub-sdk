@@ -805,7 +805,7 @@ export interface SdkReleasedData {
   minimum: string | null;
   notes: string[];
   packages: Record<string, string>;
-  /** Where to get it: the release page in the private repository. */
+  /** Where to get it: the GitHub Release of this version in the public repository. */
   install: string;
 }
 

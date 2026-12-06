@@ -1,6 +1,6 @@
 {
   "name": "@actorhubai/platform-sdk",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated.",
   "repository": {
     "type": "git",
@@ -32,7 +32,6 @@
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
     "test": "vitest",
     "test:run": "vitest run",
-    "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },
@@ -49,17 +48,20 @@
     "deepfake"
   ],
   "author": "ActorHub.ai <admin@actorhub.ai>",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "homepage": "https://actorhub.ai",
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "eslint": "^8.0.0",
     "msw": "^2.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
+    "vite": "^7.3.0",
     "vitest": "^4.1.8"
+  },
+  "overrides": {
+    "vite": "$vite"
   }
 }

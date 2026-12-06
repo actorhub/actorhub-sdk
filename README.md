@@ -1,6 +1,6 @@
 # ACTORHUB Platform SDK
 
-Version **0.8.1** (2026-12-02). Private: shared with the developers of each partner platform, never published.
+Version **0.9.0** (2026-12-06). Open source under the [MIT license](LICENSE).
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -14,6 +14,7 @@ reference as Markdown, and one tag and GitHub Release per version.
 - [Keys, test mode and going live](#keys-test-mode-and-going-live)
 - [Versions and updates](#versions-and-updates)
 - [Support](#support)
+- [License](#license)
 
 ## What ACTORHUB adds to your platform
 
@@ -174,23 +175,23 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 
 ## Install
 
-```bash
-# The built packages are attached to each release of the repository
-gh release download v0.8.1 --repo actorhub/actorhub-sdk --dir vendor --pattern '*.tgz' --pattern '*.whl'
-
-npm install ./vendor/actorhubai-platform-sdk-0.8.1.tgz    # server, Node 18+
-npm install ./vendor/actorhubai-embed-0.8.1.tgz           # browser
-
-pip install ./vendor/actorhub_platform-0.8.1-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
-```
-
-`gh` must be signed in to a GitHub account that was given access to this repository
-(`gh auth login`). Python straight from the tag, for a build that cannot keep a vendored wheel:
+The packages are attached to the GitHub Release of each version and download with no GitHub login:
 
 ```bash
-gh auth setup-git    # once per machine: git, and so pip, use your GitHub login
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.8.1#subdirectory=python"
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
+
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
 ```
+
+Python also installs straight from the tag:
+
+```bash
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+```
+
+Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on
+request, a live key after approval ([Keys, test mode and going live](#keys-test-mode-and-going-live)).
 
 The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open
 consent client. Do not install them for this integration.
@@ -228,6 +229,8 @@ and whenever the docs change. This repository is the one place to read them.
 
 **Working with a coding agent** (Claude Code, Cursor, Copilot): point it at this repository. Each
 package carries an `AGENTS.md` checklist, and `docs/` is the reference it follows.
+
+**For AI agents and language models:** [`llms.txt`](llms.txt) lists every file of this repository by its raw URL, [`llms-full.txt`](llms-full.txt) is the whole reference in one file, and [`AGENTS.md`](AGENTS.md) says where to start.
 
 ## Repository layout
 
@@ -275,11 +278,15 @@ built packages attached and its notes.
 
 ### This release
 
-- No API change. The repository moved to github.com/actorhub/actorhub-sdk; the old address redirects, so nothing you installed breaks.
-- Support and licensing questions go to shilo@actorhub.ai.
+- No API change. The SDK is open source under the MIT license, and the repository github.com/actorhub/actorhub-sdk is public.
+- Install straight from the GitHub Release of each version, with no GitHub login. An API key is still issued by ACTORHUB: a test key on request, a live key after approval.
+- A plain npm install in a clean copy of the js or embed folder works again: vite is pinned to 7 and each folder has its package-lock.json.
 
 ## Support
 
 shilo@actorhub.ai. Include the request id of the call, the time and what you expected.
 
-Proprietary: licensed only to approved ACTORHUB partners, not for redistribution. See [LICENSE](LICENSE).
+## License
+
+MIT. See [LICENSE](LICENSE). The license covers the code in this repository; using the ACTORHUB API
+needs an API key issued by ACTORHUB.
