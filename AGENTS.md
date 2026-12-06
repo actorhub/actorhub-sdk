@@ -1,6 +1,6 @@
 # For coding agents
 
-This is the ACTORHUB Platform SDK 0.10.0, open source under MIT. Read in this order:
+This is the ACTORHUB Platform SDK 0.10.1, open source under MIT. Read in this order:
 
 1. `README.md`: what it does and how to install it.
 2. `docs/quickstart.md`: the shortest working integration, in test mode.

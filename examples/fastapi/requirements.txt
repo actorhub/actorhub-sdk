@@ -1,4 +1,4 @@
 fastapi>=0.110
 uvicorn>=0.27
 # The server SDK, from PyPI.
-actorhub==0.10.0
+actorhub==0.10.1

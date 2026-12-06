@@ -15,7 +15,7 @@ Straight from the GitHub Release of this version in the public repository
 `github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz
+npm install @actorhubai/sdk@0.10.1
 ```
 
 Since 0.10.0 this SDK is published under the name `@actorhubai/sdk`, the name of the earlier

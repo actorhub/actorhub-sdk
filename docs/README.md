@@ -1,6 +1,6 @@
 # Documentation
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 New here? Start with [quickstart.md](quickstart.md): a working test checkout in 15 minutes. Then read the rest in this order.
 

@@ -11,8 +11,8 @@
     "node": ">=18.18"
   },
   "dependencies": {
-    "@actorhubai/embed": "0.10.0",
-    "@actorhubai/sdk": "0.10.0",
+    "@actorhubai/embed": "0.10.1",
+    "@actorhubai/sdk": "0.10.1",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

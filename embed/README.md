@@ -9,7 +9,7 @@ Open source under the MIT license (see `LICENSE`). Install it straight from the 
 this version in the public repository `actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz
+npm install @actorhubai/embed@0.10.1
 ```
 
 A coding agent should read `AGENTS.md` in this package first.

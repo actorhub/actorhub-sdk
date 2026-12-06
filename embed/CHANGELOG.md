@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+Versioned with `@actorhubai/sdk` 0.10.1. No change to `mount` or to the package contents.
+
 ## 0.10.0
 
 Versioned with `@actorhubai/sdk` 0.10.0 (the server SDK's new name: it takes the npm name of the

@@ -1,4 +1,4 @@
-# ACTORHUB Platform SDK 0.10.0
+# ACTORHUB Platform SDK 0.10.1
 
 > Open source (MIT) SDK that puts real, verified, licensed people inside an AI creation platform: search, price and license their likeness, create with them, and let your creators join as talent. Node and Python on the server, a browser package for the embedded screens.
 

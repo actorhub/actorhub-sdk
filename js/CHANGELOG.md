@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.10.1
+
+Safer retries and clearer errors. No breaking changes.
+
+### Changed
+- Backoff between attempts is now full jitter (a random wait up to
+  `retryBaseDelay * 2^attempt`, capped at `retryMaxDelay`), so clients that
+  failed together do not retry together. Both are new config options, in
+  milliseconds (defaults 500 and 10000).
+- `maxRetries: 1` now means one attempt. Before, any falsy value fell back to 3.
+- A network failure (no answer at all) is retried on calls that are safe to
+  repeat, the same as a 5xx. Calls that spend money or start work still never
+  retry without an idempotency key.
+- A `Retry-After` on a 503 is honoured as on a 429 (seconds or an HTTP date,
+  capped at 30 s).
+
+### Added
+- `ServerError.retryAfter`.
+- `ValidationError.fieldErrors`: `{field: message}` from either validation
+  shape the API sends (a mapping, or FastAPI's `detail` list).
+
 ## 0.10.0
 
 The SDK is now published as `@actorhubai/sdk` on npm, the name of the earlier consent client,

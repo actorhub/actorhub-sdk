@@ -1235,7 +1235,15 @@ export interface ActorHubConfig {
   apiKey: string | undefined;
   baseUrl?: string;
   timeout?: number;
+  /** Attempts per request, default 3. 1 turns retries off. */
   maxRetries?: number;
+  /**
+   * Milliseconds. The first retry waits a random time up to this, doubling
+   * each attempt (full jitter), default 500. A server's Retry-After wins.
+   */
+  retryBaseDelay?: number;
+  /** Milliseconds. The longest wait between attempts, default 10000. */
+  retryMaxDelay?: number;
   /**
    * Called once per client when the API says a newer SDK exists (the
    * X-ActorHub-SDK-Latest header). Without it the client writes one

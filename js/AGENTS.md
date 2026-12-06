@@ -6,7 +6,7 @@ content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, li
 talent signup, and an admin panel) inside this product, in its own look.
 
 This file ships inside both server SDKs: `@actorhubai/sdk` (Node/TypeScript) and
-`actorhub` (Python). Both are shown. It is written for SDK 0.10.0,
+`actorhub` (Python). Both are shown. It is written for SDK 0.10.1,
 the version of the package it ships in.
 
 **Source of truth.** The reference is the `docs/` folder of the public repository
@@ -70,16 +70,16 @@ The packages are attached to the GitHub Release of each version of the public re
 login:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz      # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz             # browser
+npm install @actorhubai/sdk@0.10.1      # server, Node 18+
+npm install @actorhubai/embed                    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl   # server, Python 3.9+
+pip install actorhub==0.10.1   # server, Python 3.9+
 ```
 
 For Python, the same version also installs from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 ## Step 2. Environment variables and one client

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.1
+
+Safer retries and clearer errors. No breaking changes.
+
+### Changed
+- Backoff between attempts is now full jitter (a random wait up to
+  `retry_base_delay * 2**attempt`, capped at `retry_max_delay`), so clients
+  that failed together do not retry together. Both are new client arguments,
+  in seconds (defaults 0.5 and 10).
+- A `Retry-After` on a 503 is honoured as on a 429 (seconds or an HTTP date,
+  capped at 30 s).
+
+### Added
+- `ServerError.retry_after`.
+- `ValidationError.field_errors`: `{field: message}` from either validation
+  shape the API sends (a mapping, or FastAPI's `detail` list).
+
 ## 0.10.0
 
 The package is now published as `actorhub` on PyPI, the name of the earlier consent client, which

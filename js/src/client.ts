@@ -100,7 +100,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.10.0';
+export const SDK_VERSION = '0.10.1';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {
@@ -122,6 +122,31 @@ export function isOlderVersion(a: string | null | undefined, b: string | null | 
 const DEFAULT_BASE_URL = 'https://api.actorhub.ai';
 const DEFAULT_TIMEOUT = 30000;
 const DEFAULT_MAX_RETRIES = 3;
+const DEFAULT_RETRY_BASE_DELAY = 500;
+const DEFAULT_RETRY_MAX_DELAY = 10000;
+/** The longest a server-sent Retry-After is honoured, in milliseconds. */
+const MAX_RETRY_AFTER = 30000;
+
+/**
+ * Milliseconds to wait before the next attempt. A Retry-After from the server
+ * wins (capped). Otherwise full jitter: a random wait up to base * 2^attempt,
+ * capped, so many clients that failed together do not retry together.
+ */
+export function backoffDelay(
+  error: unknown,
+  attempt: number,
+  base = DEFAULT_RETRY_BASE_DELAY,
+  cap = DEFAULT_RETRY_MAX_DELAY
+): number {
+  const after = (error as { retryAfter?: number } | null)?.retryAfter;
+  if (after) return Math.min(after * 1000, MAX_RETRY_AFTER);
+  return Math.random() * Math.min(cap, base * Math.pow(2, attempt));
+}
+
+/** fetch rejects with a TypeError when the network fails before any answer. */
+function isNetworkError(error: unknown): boolean {
+  return error instanceof TypeError || (error instanceof Error && error.name === 'AbortError');
+}
 
 function toSnakeCase(str: string): string {
   return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
@@ -230,6 +255,8 @@ export class ActorHub {
   private readonly baseUrl: string;
   private readonly timeout: number;
   private readonly maxRetries: number;
+  private readonly retryBaseDelay: number;
+  private readonly retryMaxDelay: number;
   private readonly onUpdateAvailable?: (update: SdkUpdate) => void;
   private updateNoticed = false;
 
@@ -242,7 +269,10 @@ export class ActorHub {
     this.apiKey = config.apiKey;
     this.baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/$/, '');
     this.timeout = config.timeout || DEFAULT_TIMEOUT;
-    this.maxRetries = config.maxRetries || DEFAULT_MAX_RETRIES;
+    // ?? and not ||: maxRetries 1 (no retries) must be honoured as given.
+    this.maxRetries = Math.max(1, Math.floor(config.maxRetries ?? DEFAULT_MAX_RETRIES));
+    this.retryBaseDelay = Math.max(0, config.retryBaseDelay ?? DEFAULT_RETRY_BASE_DELAY);
+    this.retryMaxDelay = Math.max(0, config.retryMaxDelay ?? DEFAULT_RETRY_MAX_DELAY);
     this.onUpdateAvailable = config.onUpdateAvailable;
   }
 
@@ -308,7 +338,8 @@ export class ActorHub {
           const errObj = data.error as Record<string, unknown> | undefined;
           const fieldErrors =
             (errObj?.details as Record<string, unknown> | undefined) ||
-            (data.errors as Record<string, unknown> | undefined);
+            (data.errors as Record<string, unknown> | undefined) ||
+            (Array.isArray(data.detail) ? (data.detail as unknown as Record<string, unknown>) : undefined);
           throw new ValidationError(message || 'Validation error', fieldErrors, {
             ...details,
             statusCode: response.status,
@@ -326,10 +357,11 @@ export class ActorHub {
         }
         default:
           if (response.status >= 500) {
-            throw new ServerError(message || `Server error: ${response.status}`, {
-              ...details,
-              statusCode: response.status,
-            });
+            throw new ServerError(
+              message || `Server error: ${response.status}`,
+              { ...details, statusCode: response.status },
+              parseRetryAfter(response.headers.get('Retry-After'))
+            );
           }
           throw new ActorHubError(message || `API error: ${response.status}`, {
             ...details,
@@ -360,7 +392,7 @@ export class ActorHub {
     }
   }
 
-  /** Retries 5xx and timeouts unless retry is false, and 429 except daily_limit. */
+  /** Retries 5xx, timeouts and network failures unless retry is false, and 429 except daily_limit. */
   private async request<T>(method: string, path: string, options?: RequestOptions): Promise<T> {
     let lastError: Error | undefined;
     const allowRetry = options?.retry !== false;
@@ -416,15 +448,10 @@ export class ActorHub {
           error instanceof RateLimitError && error.code !== 'daily_limit';
         const retryableFailure =
           allowRetry &&
-          (error instanceof ServerError ||
-            (error instanceof Error && error.name === 'AbortError'));
+          (error instanceof ServerError || isNetworkError(error));
 
         if ((retryableRateLimit || retryableFailure) && attempt < this.maxRetries - 1) {
-          const waitTime =
-            error instanceof RateLimitError && error.retryAfter
-              ? Math.min(error.retryAfter * 1000, 30000)
-              : Math.min(Math.pow(2, attempt) * 1000, 10000);
-          await sleep(waitTime);
+          await sleep(backoffDelay(error, attempt, this.retryBaseDelay, this.retryMaxDelay));
           continue;
         }
 

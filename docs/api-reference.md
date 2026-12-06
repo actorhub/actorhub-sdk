@@ -1,6 +1,6 @@
 # REST API reference
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## SDK and REST, side by side
 
@@ -4642,7 +4642,7 @@ Example response:
       "success": true,
       "description": null,
       "ip_address": "203.0.113.10",
-      "user_agent": "actorhub-js/0.10.0",
+      "user_agent": "actorhub-js/0.10.1",
       "request_id": "req_8f2k1m9x",
       "request_path": "/api/v1/identity/verify",
       "request_method": "POST",

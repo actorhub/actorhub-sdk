@@ -6,7 +6,7 @@
 
 **New here? [Quickstart](docs/quickstart.md): from install to a working test checkout in 15 minutes.**
 
-Version **0.10.0** (2026-12-06). Open source under the [MIT license](LICENSE).
+Version **0.10.1** (2026-12-06). Open source under the [MIT license](LICENSE).
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -185,16 +185,16 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 The packages are on npm and PyPI. Each version is also attached to its GitHub Release here:
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on
@@ -290,11 +290,9 @@ built packages attached and its notes.
 
 ### This release
 
-- New package names: the SDK is published as @actorhubai/sdk on npm and actorhub on PyPI, the names of the earlier consent client, which it replaces. Consent checks are part of this SDK (checkConsent / check_consent). In Node change the import from @actorhubai/platform-sdk to @actorhubai/sdk; in Python the import stays actorhub. Installs from npm and PyPI work once the packages are published there; the GitHub Release links keep working.
-- webhooks.allDeliveries / webhooks.all_deliveries reads the delivery log of every subscription (GET /webhooks/deliveries).
-- negotiations.list pages: limit (up to 200) and cursor, with next_cursor in the answer. Without them it returns the first 50, as before.
-- The wallet top-up sends amount_usd in the JSON body; the query parameter still works.
-- A 4xx answer no longer carries the code INTERNAL_ERROR: a negotiation the wallet cannot cover is insufficient_credits, and a refused embed session, theme or origins value is VALIDATION_ERROR. The HTTP status is unchanged, so code that branches on it keeps working.
+- Retries back off with full jitter, configurable with retryBaseDelay / retryMaxDelay (Node, ms) and retry_base_delay / retry_max_delay (Python, s). A Retry-After on a 503 is honoured as on a 429.
+- Node: maxRetries 1 now means one attempt (it was read as 3), and a network failure is retried on calls safe to repeat, as Python already did.
+- ValidationError.fieldErrors / field_errors gives {field: message} from either validation shape; ServerError.retryAfter / retry_after is set from a 503's Retry-After.
 
 ## Support
 

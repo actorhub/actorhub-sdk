@@ -1,22 +1,22 @@
 # Getting started
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Install
 
 The SDK is open source under the MIT license. It lives in the public repository https://github.com/actorhub/actorhub-sdk: the source, one tag and GitHub Release per version with the built packages attached, and this reference as Markdown in docs/. The packages download straight from the release, with no GitHub login. The packages are named @actorhubai/sdk (npm) and actorhub (PyPI), the names of the earlier consent client, which this SDK replaces.
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on request, a live key after approval.
@@ -25,19 +25,19 @@ Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a 
 
 ## 1. Inspect the repo and install the SDK packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
-- Install only what this project needs, pinned to 0.10.0. The packages are on npm and PyPI (each version is also attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk):
+- Install only what this project needs, pinned to 0.10.1. The packages are on npm and PyPI (each version is also attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk):
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 - For Python, the same version also installs from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.

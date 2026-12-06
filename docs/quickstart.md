@@ -1,6 +1,6 @@
 # Quickstart
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 From install to a working test checkout in 15 minutes. You build the three pieces of every integration: a server route that opens a session, the screens in your page, and a webhook that grants access. Everything runs in test mode: nothing is charged and no real person is contacted. Node comes first; the Python lines follow each step.
 
@@ -9,10 +9,10 @@ Runnable versions of this page: [examples/nextjs-app-router](https://github.com/
 ## 1. Install
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 ## 2. Get a test key

@@ -112,6 +112,8 @@ export class RateLimitError extends ActorHubError {
  */
 export class ValidationError extends ActorHubError {
   public readonly errors: Record<string, unknown>;
+  /** The same errors as `{field: message}`, whichever shape the API used. */
+  public readonly fieldErrors: Record<string, string>;
 
   constructor(
     message = 'Validation error',
@@ -121,7 +123,30 @@ export class ValidationError extends ActorHubError {
     super(message, { statusCode: 422, ...details });
     this.name = 'ValidationError';
     this.errors = errors || {};
+    this.fieldErrors = toFieldErrors(errors);
   }
+}
+
+/**
+ * `{field: message}` from either shape the API sends: a mapping, or FastAPI's
+ * list of `{loc: [...], msg}`. Body/query prefixes are dropped, so the key is
+ * the field name the caller passed.
+ */
+export function toFieldErrors(errors: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (Array.isArray(errors)) {
+    for (const item of errors) {
+      if (!item || typeof item !== 'object') continue;
+      const e = item as { loc?: unknown[]; msg?: unknown; message?: unknown };
+      const loc = (e.loc || []).map(String).filter((p) => !['body', 'query', 'path'].includes(p));
+      out[loc.join('.') || '_'] = String(e.msg ?? e.message ?? 'invalid');
+    }
+  } else if (errors && typeof errors === 'object') {
+    for (const [key, value] of Object.entries(errors as Record<string, unknown>)) {
+      out[key] = Array.isArray(value) ? value.map(String).join('; ') : String(value);
+    }
+  }
+  return out;
 }
 
 /**
@@ -135,12 +160,16 @@ export class NotFoundError extends ActorHubError {
 }
 
 /**
- * Raised when server returns 5xx error.
+ * Raised when server returns 5xx error. `retryAfter` (seconds) is set when a
+ * 503 says how long to wait.
  */
 export class ServerError extends ActorHubError {
-  constructor(message = 'Server error', details?: ErrorDetails) {
+  public readonly retryAfter?: number;
+
+  constructor(message = 'Server error', details?: ErrorDetails, retryAfter?: number) {
     super(message, details);
     this.name = 'ServerError';
+    this.retryAfter = retryAfter;
   }
 }
 

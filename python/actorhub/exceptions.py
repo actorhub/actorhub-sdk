@@ -91,6 +91,25 @@ class RateLimitError(ActorHubError):
         self.retry_after = retry_after
 
 
+def _field_errors(errors: Any) -> Dict[str, str]:
+    """{field: message} from either error shape the API sends: a mapping, or
+    FastAPI's list of {"loc": [...], "msg": "..."}. Body/query prefixes are
+    dropped, so the key is the field name a caller passed."""
+    out: Dict[str, str] = {}
+    if isinstance(errors, dict):
+        for key, value in errors.items():
+            if isinstance(value, list):
+                value = "; ".join(str(v) for v in value)
+            out[str(key)] = str(value)
+    elif isinstance(errors, list):
+        for item in errors:
+            if not isinstance(item, dict):
+                continue
+            loc = [str(p) for p in item.get("loc") or [] if p not in ("body", "query", "path")]
+            out[".".join(loc) or "_"] = str(item.get("msg") or item.get("message") or "invalid")
+    return out
+
+
 class ValidationError(ActorHubError):
     """Raised when request validation fails."""
 
@@ -103,6 +122,7 @@ class ValidationError(ActorHubError):
         status_code = kwargs.pop("status_code", None) or 422
         super().__init__(message, status_code=status_code, **kwargs)
         self.errors = errors or {}
+        self.field_errors: Dict[str, str] = _field_errors(self.errors)
 
 
 class NotFoundError(ActorHubError):
@@ -118,14 +138,17 @@ class NotFoundError(ActorHubError):
 
 
 class ServerError(ActorHubError):
-    """Raised when server returns 5xx error."""
+    """Raised when server returns 5xx error. ``retry_after`` is set when a 503
+    says how long to wait."""
 
     def __init__(
         self,
         message: str = "Server error",
+        retry_after: Optional[int] = None,
         **kwargs: Any,
     ):
         super().__init__(message, **kwargs)
+        self.retry_after = retry_after
 
 
 class InvalidResponseError(ActorHubError):

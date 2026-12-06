@@ -1,4 +1,4 @@
-# ACTORHUB Platform SDK 0.10.0: the complete reference
+# ACTORHUB Platform SDK 0.10.1: the complete reference
 
 Source: https://github.com/actorhub/actorhub-sdk (MIT). Each section below is one file of the repository.
 
@@ -15,7 +15,7 @@ Source: https://github.com/actorhub/actorhub-sdk (MIT). Each section below is on
 
 **New here? [Quickstart](docs/quickstart.md): from install to a working test checkout in 15 minutes.**
 
-Version **0.10.0** (2026-12-06). Open source under the [MIT license](LICENSE).
+Version **0.10.1** (2026-12-06). Open source under the [MIT license](LICENSE).
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
@@ -194,16 +194,16 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 The packages are on npm and PyPI. Each version is also attached to its GitHub Release here:
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on
@@ -299,11 +299,9 @@ built packages attached and its notes.
 
 ### This release
 
-- New package names: the SDK is published as @actorhubai/sdk on npm and actorhub on PyPI, the names of the earlier consent client, which it replaces. Consent checks are part of this SDK (checkConsent / check_consent). In Node change the import from @actorhubai/platform-sdk to @actorhubai/sdk; in Python the import stays actorhub. Installs from npm and PyPI work once the packages are published there; the GitHub Release links keep working.
-- webhooks.allDeliveries / webhooks.all_deliveries reads the delivery log of every subscription (GET /webhooks/deliveries).
-- negotiations.list pages: limit (up to 200) and cursor, with next_cursor in the answer. Without them it returns the first 50, as before.
-- The wallet top-up sends amount_usd in the JSON body; the query parameter still works.
-- A 4xx answer no longer carries the code INTERNAL_ERROR: a negotiation the wallet cannot cover is insufficient_credits, and a refused embed session, theme or origins value is VALIDATION_ERROR. The HTTP status is unchanged, so code that branches on it keeps working.
+- Retries back off with full jitter, configurable with retryBaseDelay / retryMaxDelay (Node, ms) and retry_base_delay / retry_max_delay (Python, s). A Retry-After on a 503 is honoured as on a 429.
+- Node: maxRetries 1 now means one attempt (it was read as 3), and a network failure is retried on calls safe to repeat, as Python already did.
+- ValidationError.fieldErrors / field_errors gives {field: message} from either validation shape; ServerError.retryAfter / retry_after is set from a 503's Retry-After.
 
 ## Support
 
@@ -321,7 +319,7 @@ needs an API key issued by ACTORHUB.
 
 # Documentation
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 New here? Start with [quickstart.md](quickstart.md): a working test checkout in 15 minutes. Then read the rest in this order.
 
@@ -372,7 +370,7 @@ The package folders (js/, python/, embed/) each carry a README and an AGENTS.md 
 
 # Quickstart
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 From install to a working test checkout in 15 minutes. You build the three pieces of every integration: a server route that opens a session, the screens in your page, and a webhook that grants access. Everything runs in test mode: nothing is charged and no real person is contacted. Node comes first; the Python lines follow each step.
 
@@ -381,10 +379,10 @@ Runnable versions of this page: [examples/nextjs-app-router](https://github.com/
 ## 1. Install
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 ## 2. Get a test key
@@ -518,7 +516,7 @@ Then open your page, pick a person in the marketplace and finish the checkout. I
 
 # Architecture
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## How the pieces fit
 
@@ -574,7 +572,7 @@ In test mode `talent_home` shows a sample talent (an AI character), read only: e
 
 # Accounts, keys and test mode
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Your account and your first key
 
@@ -627,23 +625,23 @@ In a live account everything is real: a purchase charges a card, an offer reache
 
 # Getting started
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Install
 
 The SDK is open source under the MIT license. It lives in the public repository https://github.com/actorhub/actorhub-sdk: the source, one tag and GitHub Release per version with the built packages attached, and this reference as Markdown in docs/. The packages download straight from the release, with no GitHub login. The packages are named @actorhubai/sdk (npm) and actorhub (PyPI), the names of the earlier consent client, which this SDK replaces.
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on request, a live key after approval.
@@ -652,19 +650,19 @@ Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a 
 
 ## 1. Inspect the repo and install the SDK packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
-- Install only what this project needs, pinned to 0.10.0. The packages are on npm and PyPI (each version is also attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk):
+- Install only what this project needs, pinned to 0.10.1. The packages are on npm and PyPI (each version is also attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk):
 
 ```bash
-npm install @actorhubai/sdk@0.10.0    # server, Node 18+
-npm install @actorhubai/embed@0.10.0    # browser
+npm install @actorhubai/sdk@0.10.1    # server, Node 18+
+npm install @actorhubai/embed@0.10.1    # browser
 
-pip install actorhub==0.10.0    # server, Python 3.9+
+pip install actorhub==0.10.1    # server, Python 3.9+
 ```
 
 - For Python, the same version also installs from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.
@@ -767,7 +765,7 @@ Register your production URL as a new subscription once the account is live, sto
 
 # Embedded screens
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Embedded screens
 
@@ -987,7 +985,7 @@ On an admin session, `endUser.ref` is the staff member's id in your product, and
 
 # Webhooks
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Webhooks
 
@@ -1008,7 +1006,7 @@ SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Ge
 
 HMAC-SHA256 with the secret of the subscription (returned once, when the subscription is created). Read t and v1 from X-ActorHub-Signature-V2. Compute the HMAC-SHA256 of the string "<t>.<raw body>", hex encoded, and compare it to v1 in constant time. Refuse a t that is more than 5 minutes from your clock. Verify the raw bytes you received: parsing and re-serializing the JSON changes them and the signature no longer matches.
 
-Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.10.0) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
+Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.10.1) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
 
 Answer with any 2xx within 30 seconds. Any other answer, a timeout or a connection error is a failure. Redirects are not followed. A failed delivery is tried up to 6 times in all: at once, then after 1 minute, 5 minutes, 30 minutes, 2 hours and 24 hours. Every retry sends the same body with the same event id and a fresh timestamp and signature. After 6 failed attempts in a row on a subscription, it is marked failing and receives no new events until you set active to true with PATCH. A single delivery can be queued again with the retry call.
 
@@ -1921,13 +1919,13 @@ We published a new version of the SDK. Sent to every subscription of your accoun
   "license_id": null,
   "data": {
     "kind": "platform",
-    "version": "0.10.0",
+    "version": "0.10.1",
     "released_at": "2026-12-02",
     "required": false,
     "minimum": "0.7.0",
     "notes": ["The packages have new names, nothing else changed."],
     "packages": { "npm": "@actorhubai/sdk", "pip": "actorhub", "embed": "@actorhubai/embed" },
-    "install": "https://github.com/actorhub/actorhub-sdk/releases/tag/v0.10.0"
+    "install": "https://github.com/actorhub/actorhub-sdk/releases/tag/v0.10.1"
   }
 }
 ```
@@ -2119,7 +2117,7 @@ A person you license, or a creator you brought, deleted their record from ACTORH
 
 # REST API reference
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## SDK and REST, side by side
 
@@ -6761,7 +6759,7 @@ Example response:
       "success": true,
       "description": null,
       "ip_address": "203.0.113.10",
-      "user_agent": "actorhub-js/0.10.0",
+      "user_agent": "actorhub-js/0.10.1",
       "request_id": "req_8f2k1m9x",
       "request_path": "/api/v1/identity/verify",
       "request_method": "POST",
@@ -6785,7 +6783,7 @@ Example response:
 
 # Errors and limits
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 Errors come back as JSON with a stable `code` you can branch on and a human message. Branch on the code, never on the message text.
 
@@ -6875,7 +6873,7 @@ shilo@actorhub.ai. Include the request id of the call, the time and what you exp
 
 # Lifecycle and policies
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## When a talent withdraws or leaves
 
@@ -6965,7 +6963,7 @@ shilo@actorhub.ai. Include the request id of the call, the time and what you exp
 
 # Security and going live
 
-SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.1, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Security and data
 

@@ -3,7 +3,7 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.10.0, the version of the package it ships in.
+version 0.10.1, the version of the package it ships in.
 
 The server half is the server SDK (`@actorhubai/sdk` for Node, `actorhub` for
 Python). Its
@@ -20,7 +20,7 @@ You need no other link.
    repository `actorhub/actorhub-sdk`, and downloads with no GitHub login:
 
    ```bash
-   npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz
+   npm install @actorhubai/embed@0.10.1
    ```
 3. **The url comes from your server.** A server route (for example `GET /api/actorhub/session`,
    behind the product's own login) mints a session with the server SDK and returns `{ url }` with

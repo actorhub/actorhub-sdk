@@ -8,6 +8,7 @@ authenticates with your platform API key (sent as ``X-API-Key``).
 import asyncio
 import base64
 import logging
+import random
 import re
 import time
 import uuid
@@ -90,7 +91,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.10.0"
+SDK_VERSION = "0.10.1"
 
 logger = logging.getLogger("actorhub")
 
@@ -150,6 +151,11 @@ class _VersionNotice:
 DEFAULT_BASE_URL = "https://api.actorhub.ai"
 DEFAULT_TIMEOUT = 30.0
 DEFAULT_MAX_RETRIES = 3
+# Backoff between attempts, in seconds: full jitter on base * 2**attempt, capped.
+DEFAULT_RETRY_BASE_DELAY = 0.5
+DEFAULT_RETRY_MAX_DELAY = 10.0
+# The longest a server-sent Retry-After is honoured before giving up waiting.
+MAX_RETRY_AFTER = 30.0
 
 _FINAL_CREATION_STATUSES = ("COMPLETED", "FAILED")
 
@@ -254,7 +260,12 @@ def _raise_for_response(response: httpx.Response) -> Any:
             **common,
         )
     if status >= 500:
-        raise ServerError(message or f"Server error: {status}", status_code=status, **common)
+        raise ServerError(
+            message or f"Server error: {status}",
+            status_code=status,
+            retry_after=_retry_after(response.headers.get("Retry-After")),
+            **common,
+        )
     raise ActorHubError(message or f"API error: {status}", status_code=status, **common)
 
 
@@ -269,10 +280,18 @@ def _should_retry(exc: BaseException, retry: bool) -> bool:
     return False
 
 
-def _backoff(exc: BaseException, attempt: int) -> float:
-    if isinstance(exc, RateLimitError) and exc.retry_after:
-        return float(min(exc.retry_after, 30))
-    return float(min(2 ** attempt, 10))
+def _backoff(exc: BaseException, attempt: int, base: float = DEFAULT_RETRY_BASE_DELAY,
+             cap: float = DEFAULT_RETRY_MAX_DELAY) -> float:
+    """Seconds to wait before the next attempt.
+
+    A Retry-After from the server wins (capped at MAX_RETRY_AFTER). Otherwise
+    full jitter: a random wait up to base * 2**attempt, capped. The jitter
+    keeps many clients that failed together from retrying together.
+    """
+    after = getattr(exc, "retry_after", None)
+    if after:
+        return float(min(after, MAX_RETRY_AFTER))
+    return random.uniform(0, min(cap, base * (2 ** attempt)))
 
 
 def _drop_none(d: Dict[str, Any]) -> Dict[str, Any]:
@@ -1165,21 +1184,28 @@ class ActorHub(_VersionNotice):
         timeout: float = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_MAX_RETRIES,
         on_update_available: Optional[Callable[[SdkUpdate], None]] = None,
+        retry_base_delay: float = DEFAULT_RETRY_BASE_DELAY,
+        retry_max_delay: float = DEFAULT_RETRY_MAX_DELAY,
     ):
         """
         Args:
             api_key: Your platform API key
             base_url: API base URL (default: https://api.actorhub.ai)
             timeout: Request timeout in seconds (default: 30)
-            max_retries: Maximum attempts per request (default: 3)
+            max_retries: Maximum attempts per request (default: 3; 1 turns retries off)
             on_update_available: Called once when a newer SDK exists. Without
                 it, one warning on the "actorhub" logger.
+            retry_base_delay: Seconds; the first retry waits up to this, doubling
+                each attempt, with full jitter (default: 0.5)
+            retry_max_delay: Seconds; the longest wait between attempts (default: 10)
         """
         self._on_update_available = on_update_available
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.max_retries = max(1, max_retries)
+        self.retry_base_delay = max(0.0, retry_base_delay)
+        self.retry_max_delay = max(0.0, retry_max_delay)
         self._client = httpx.Client(
             base_url=self.base_url,
             timeout=timeout,
@@ -1216,7 +1242,7 @@ class ActorHub(_VersionNotice):
                 return self._handle_response(response)
             except (ActorHubError, httpx.TransportError) as e:
                 if attempt < self.max_retries - 1 and _should_retry(e, retry):
-                    time.sleep(_backoff(e, attempt))
+                    time.sleep(_backoff(e, attempt, self.retry_base_delay, self.retry_max_delay))
                     continue
                 raise
         raise ActorHubError("Request failed after retries")
@@ -1584,12 +1610,16 @@ class AsyncActorHub(_VersionNotice):
         timeout: float = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_MAX_RETRIES,
         on_update_available: Optional[Callable[[SdkUpdate], None]] = None,
+        retry_base_delay: float = DEFAULT_RETRY_BASE_DELAY,
+        retry_max_delay: float = DEFAULT_RETRY_MAX_DELAY,
     ):
         self._on_update_available = on_update_available
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.max_retries = max(1, max_retries)
+        self.retry_base_delay = max(0.0, retry_base_delay)
+        self.retry_max_delay = max(0.0, retry_max_delay)
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
             timeout=timeout,
@@ -1626,7 +1656,7 @@ class AsyncActorHub(_VersionNotice):
                 return self._handle_response(response)
             except (ActorHubError, httpx.TransportError) as e:
                 if attempt < self.max_retries - 1 and _should_retry(e, retry):
-                    await asyncio.sleep(_backoff(e, attempt))
+                    await asyncio.sleep(_backoff(e, attempt, self.retry_base_delay, self.retry_max_delay))
                     continue
                 raise
         raise ActorHubError("Request failed after retries")

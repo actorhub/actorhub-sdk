@@ -16,13 +16,13 @@ Straight from the GitHub Release of this version in the public repository
 `github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl
+pip install actorhub==0.10.1
 ```
 
 Or from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.1#subdirectory=python"
 ```
 
 The distribution and the import are both `actorhub`. It ships type information
