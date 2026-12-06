@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.10.0
+
+The SDK is now published as `@actorhubai/sdk` on npm, the name of the earlier consent client,
+which it replaces. `@actorhubai/platform-sdk` was never published to npm, so there is nothing to
+migrate from it: change the import to `@actorhubai/sdk`. Consent checks are part of this SDK as
+`checkConsent`. The install from npm will work once the package is published there; until then,
+and after, the GitHub Release link installs the same package. The Python package is now `actorhub`
+on PyPI the same way.
+
+```diff
+- import { ActorHub } from '@actorhubai/platform-sdk'
++ import { ActorHub } from '@actorhubai/sdk'
+```
+
+### Added
+- `webhooks.allDeliveries({ limit, eventId, status, subscriptionId })`: the delivery log of every
+  subscription of the account (`GET /webhooks/deliveries`), newest first, with what your endpoint
+  answered. Types `WebhookDeliveryLogItem`, `WebhookDeliveryLogResponse`, `WebhookDeliveryLogOptions`.
+- `negotiations.list({ limit, cursor })`: pages through every negotiation (limit 1 to 200, default
+  50). The answer has `nextCursor`, null on the last page. With no options it returns the first 50,
+  as before.
+
+### Changed
+- `topUpWallet` sends `amount_usd` in the JSON body. The API still accepts the query parameter.
+- Error codes: a 4xx answer no longer carries `INTERNAL_ERROR`. Accepting a negotiation the wallet
+  cannot cover is `insufficient_credits` (as for `license`), and a refused value on the embed
+  session, theme or origins calls is `VALIDATION_ERROR`. The HTTP status and the error class are
+  unchanged, and the docs told you to branch on the status for these, so code written that way
+  keeps working.
+
+### Documentation
+- `brandDomain` is named for licenses and negotiations (the SDK always sent it).
+- In test mode the browser event `license.created` has `license_id: null`, while the webhook
+  carries the real id of the TEST license, readable with `licenses.list`. The browser event is UI
+  only.
+- `POST /pricing/quote` answers money as decimal strings, the license, wallet and revenue calls as
+  numbers. Parse money as a decimal.
+
 ## 0.9.0
 
 No API change. The SDK is open source under the MIT license, and the repository

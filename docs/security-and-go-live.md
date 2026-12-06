@@ -1,11 +1,11 @@
 # Security and going live
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Security and data
 
 - **Verified people only.** Every person in the catalogue passed a live identity check matched to their own photo, is 18 or over, and gave recorded consent. A face that is already registered is refused.
-- **Their terms are enforced on every sale.** Each person sets what is allowed, what is blocked (regions, uses, brands) and the price. A sale outside those terms is refused by the server with a specific code, on every path: the screens, the API and negotiation. If a person stops, new licenses stop at once; licenses already bought stay valid until they end.
+- **Their terms are enforced on every sale.** Each person sets what is allowed, what is blocked (regions, uses, brands) and the price. A sale outside those terms is refused by the server with a specific code, on every path: the screens, the API and negotiation. If a person stops taking new licenses, new sales stop at once and licenses already bought stay valid until they end. If they withdraw consent or delete their identity, their active licenses are revoked and refunded: see Lifecycle and policies.
 - **Biometric data never passes through your servers.** Photos, the live check and recorded consent happen only on ACTORHUB screens. Face data is stored encrypted, never sold, and deleted when the person deletes their identity.
 - **Creation is tied to a license.** Content of a person is created only for a user who holds an active, paid, in-date license for that person, from the person's approved reference photos.
 - **Tenant isolation.** A client session sees only that user's own records. An admin session sees your whole account and never another platform's. Your API key cannot read or use another platform's licenses.

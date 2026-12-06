@@ -240,7 +240,7 @@ describe('ActorHub', () => {
           return HttpResponse.json(
             {
               success: false,
-              error: { code: 'INTERNAL_ERROR', message: 'Top up the platform wallet.', details: null },
+              error: { code: 'insufficient_credits', message: 'Top up the platform wallet.', details: null },
             },
             { status: 402 }
           );

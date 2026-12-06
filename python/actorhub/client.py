@@ -54,6 +54,7 @@ from .models import (
     Creation,
     WebhookDelivery,
     WebhookDeliveryList,
+    WebhookDeliveryLog,
     WebhookTestResult,
     CustomProfileRequested,
     NegotiationOffer,
@@ -89,7 +90,7 @@ from .exceptions import (
 
 __all__ = ["ActorHub", "AsyncActorHub"]
 
-SDK_VERSION = "0.9.0"
+SDK_VERSION = "0.10.0"
 
 logger = logging.getLogger("actorhub")
 
@@ -451,6 +452,7 @@ def _audit_params(
 _NEG = "/api/v1/agent/negotiations"
 _PT = "/api/v1/agent/talents"
 _HOOKS = "/api/v1/webhooks/subscriptions"
+_DELIVERY_LOG = "/api/v1/webhooks/deliveries"
 
 
 class _NegotiationsSync:
@@ -485,9 +487,12 @@ class _NegotiationsSync:
         )
         return Negotiation(**self._c._request("POST", _NEG, retry=False, json=body))
 
-    def list(self) -> NegotiationList:
-        """Your latest 50 negotiations, newest first."""
-        return NegotiationList(**self._c._request("GET", _NEG))
+    def list(self, limit: int = 50, cursor: Optional[str] = None) -> NegotiationList:
+        """Your negotiations, newest first: ``limit`` 1 to 200, default 50.
+        Pass ``next_cursor`` back as ``cursor`` for the next page; it is None
+        on the last."""
+        params = _drop_none({"limit": limit, "cursor": cursor})
+        return NegotiationList(**self._c._request("GET", _NEG, params=params))
 
     def get(self, negotiation_id: str) -> Negotiation:
         return Negotiation(**self._c._request("GET", f"{_NEG}/{negotiation_id}"))
@@ -530,8 +535,9 @@ class _NegotiationsAsync:
         )
         return Negotiation(**await self._c._request("POST", _NEG, retry=False, json=body))
 
-    async def list(self) -> NegotiationList:
-        return NegotiationList(**await self._c._request("GET", _NEG))
+    async def list(self, limit: int = 50, cursor: Optional[str] = None) -> NegotiationList:
+        params = _drop_none({"limit": limit, "cursor": cursor})
+        return NegotiationList(**await self._c._request("GET", _NEG, params=params))
 
     async def get(self, negotiation_id: str) -> Negotiation:
         return Negotiation(**await self._c._request("GET", f"{_NEG}/{negotiation_id}"))
@@ -643,6 +649,21 @@ class _WebhooksSync:
         params = _drop_none({"page": page, "page_size": page_size, "status": status})
         return WebhookDeliveryList(**self._c._request("GET", f"{_HOOKS}/{webhook_id}/deliveries", params=params))
 
+    def all_deliveries(
+        self,
+        limit: int = 50,
+        event_id: Optional[str] = None,
+        status: Optional[str] = None,
+        subscription_id: Optional[str] = None,
+    ) -> WebhookDeliveryLog:
+        """The deliveries of every subscription of this account, newest first,
+        to see what your endpoint answered. ``limit`` 1 to 100. Filter by
+        ``event_id`` (retries included), ``status`` or ``subscription_id``."""
+        params = _drop_none(
+            {"limit": limit, "event_id": event_id, "status": status, "subscription_id": subscription_id}
+        )
+        return WebhookDeliveryLog(**self._c._request("GET", _DELIVERY_LOG, params=params))
+
     def retry_delivery(self, webhook_id: str, delivery_id: str) -> WebhookDelivery:
         """Send a failed delivery again."""
         data = self._c._request("POST", f"{_HOOKS}/{webhook_id}/deliveries/{delivery_id}/retry", retry=False)
@@ -700,6 +721,18 @@ class _WebhooksAsync:
         params = _drop_none({"page": page, "page_size": page_size, "status": status})
         data = await self._c._request("GET", f"{_HOOKS}/{webhook_id}/deliveries", params=params)
         return WebhookDeliveryList(**data)
+
+    async def all_deliveries(
+        self,
+        limit: int = 50,
+        event_id: Optional[str] = None,
+        status: Optional[str] = None,
+        subscription_id: Optional[str] = None,
+    ) -> WebhookDeliveryLog:
+        params = _drop_none(
+            {"limit": limit, "event_id": event_id, "status": status, "subscription_id": subscription_id}
+        )
+        return WebhookDeliveryLog(**await self._c._request("GET", _DELIVERY_LOG, params=params))
 
     async def retry_delivery(self, webhook_id: str, delivery_id: str) -> WebhookDelivery:
         data = await self._c._request(
@@ -1357,7 +1390,7 @@ class ActorHub(_VersionNotice):
         credited once the payment completes."""
         if amount_usd <= 0:
             raise ValidationError("amount_usd must be positive")
-        data = self._request("POST", "/api/v1/agent/wallet/topup", retry=False, params={"amount_usd": amount_usd})
+        data = self._request("POST", "/api/v1/agent/wallet/topup", retry=False, json={"amount_usd": amount_usd})
         return TopUp(**data)
 
     def license(
@@ -1752,7 +1785,7 @@ class AsyncActorHub(_VersionNotice):
         if amount_usd <= 0:
             raise ValidationError("amount_usd must be positive")
         data = await self._request(
-            "POST", "/api/v1/agent/wallet/topup", retry=False, params={"amount_usd": amount_usd}
+            "POST", "/api/v1/agent/wallet/topup", retry=False, json={"amount_usd": amount_usd}
         )
         return TopUp(**data)
 

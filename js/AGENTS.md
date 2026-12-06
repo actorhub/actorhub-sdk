@@ -5,8 +5,8 @@ this product. ACTORHUB is a marketplace of verified real people who license thei
 content. The Platform Kit puts ACTORHUB's own screens (marketplace, checkout, licenses, creation,
 talent signup, and an admin panel) inside this product, in its own look.
 
-This file ships inside both server SDKs: `@actorhubai/platform-sdk` (Node/TypeScript) and
-`actorhub-platform` (Python, imported as `actorhub`). Both are shown. It is written for SDK 0.9.0,
+This file ships inside both server SDKs: `@actorhubai/sdk` (Node/TypeScript) and
+`actorhub` (Python). Both are shown. It is written for SDK 0.10.0,
 the version of the package it ships in.
 
 **Source of truth.** The reference is the `docs/` folder of the public repository
@@ -41,8 +41,7 @@ Three pieces, all required:
    logs, prompts or the repository. Every Platform Kit call refuses a request that carries a
    browser `Origin` header (400): call it from server code only.
 2. **Install only these packages.** They come from the GitHub Release of the repository
-   `actorhub/actorhub-sdk` (step 1). The public `@actorhubai/sdk` on npm and `actorhub` on PyPI
-   are a different product, the open consent client: do not install them for this integration.
+   `actorhub/actorhub-sdk` (step 1).
 3. **Ask before spending money or changing account settings.** Never call these without the
    developer's explicit confirmation in this conversation: `license(...)`, `topUpWallet` /
    `top_up_wallet`, any `create*` call, `revenue.requestPayout` / `request_payout`, `embed.setOrigins`,
@@ -71,20 +70,17 @@ The packages are attached to the GitHub Release of each version of the public re
 login:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz      # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz             # browser
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz      # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz             # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl   # server, Python 3.9+
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl   # server, Python 3.9+
 ```
 
 For Python, the same version also installs from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
 ```
-
-Never install `@actorhubai/sdk` or `actorhub` from public npm or PyPI for this integration: they
-are a different product, the open consent client.
 
 ## Step 2. Environment variables and one client
 
@@ -98,7 +94,7 @@ are a different product, the open consent client.
 
 ```ts
 // server/actorhub.ts
-import { ActorHub } from '@actorhubai/platform-sdk';
+import { ActorHub } from '@actorhubai/sdk';
 export const actorhub = new ActorHub({
   apiKey: process.env.ACTORHUB_API_KEY!,
   // Once per process, when a newer SDK exists. Send it where the team looks.
@@ -225,7 +221,8 @@ the package name with an import map before your module script:
 Events (`onEvent`) are for UI only: `ready`, `resize`, `navigate`, `license.created`,
 `negotiation.updated`, `creation.completed`, `talent.signed_up`, `agency.signed_up`. In test mode
 `license.created` and `talent.signed_up` arrive with `test: true` and a null id, and
-`agency.signed_up` is sent only there. Never grant access, bill or fulfil from a browser event.
+`agency.signed_up` is sent only there. The TEST license of a demo checkout does have an id: it is in
+the signed `license.created` webhook and in GET /agent/licenses. Never grant access, bill or fulfil from a browser event.
 
 Hosted or bundled: `loadHostedEmbed()` from `@actorhubai/embed/hosted` resolves with the same
 `mount`, served from `https://actorhub.ai/embed/v1.js`, so ACTORHUB's fixes arrive without a new
@@ -245,7 +242,7 @@ the SDK and answer 401 when it fails.
 
 ```ts
 import express from 'express';
-import { verifyWebhookV2 } from '@actorhubai/platform-sdk';
+import { verifyWebhookV2 } from '@actorhubai/sdk';
 
 app.post('/hooks/actorhub', express.raw({ type: '*/*' }), (req, res) => {
   const ok = verifyWebhookV2(req.body, req.get('X-ActorHub-Signature-V2'), process.env.ACTORHUB_WEBHOOK_SECRET!);

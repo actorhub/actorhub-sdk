@@ -1,6 +1,6 @@
 # REST API reference
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## SDK and REST, side by side
 
@@ -58,7 +58,7 @@ SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 | `GET /webhooks/subscriptions/{webhook_id}/deliveries` | `actorhub.webhooks.deliveries` | `client.webhooks.deliveries` |
 | `POST /webhooks/subscriptions/{webhook_id}/deliveries/{delivery_id}/retry` | `actorhub.webhooks.retryDelivery` | `client.webhooks.retry_delivery` |
 | `POST /webhooks/subscriptions/{webhook_id}/test` | `actorhub.webhooks.test` | `client.webhooks.test` |
-| `GET /webhooks/deliveries` | REST only | REST only |
+| `GET /webhooks/deliveries` | `actorhub.webhooks.allDeliveries` | `client.webhooks.all_deliveries` |
 | `GET /audit/events` | `actorhub.auditEvents` | `client.audit_events` |
 
 ## REST API
@@ -103,7 +103,7 @@ curl https://api.actorhub.ai/api/v1/consent/status \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const status = await actorhub.keyStatus()
@@ -143,7 +143,7 @@ Example response:
 
 ## Discovery and pricing
 
-Find verified real people and price a use. Both routes are public: no key is needed, so you can call them from a server or show results to a visitor before they sign in. Every person returned set their own terms and price.
+Find verified real people and price a use. Both routes are public: no key is needed, so you can call them from a server or show results to a visitor before they sign in. Every person returned set their own terms and price. POST /pricing/quote answers money as decimal strings ("240.00"), unlike the license, wallet and revenue routes, which answer numbers (240.0). Parse money as a decimal (Decimal in Python; a decimal library or integer cents in JavaScript), never as a float you add up.
 
 ### GET /marketplace/identities
 
@@ -198,7 +198,7 @@ curl "https://api.actorhub.ai/api/v1/marketplace/identities?query=chef&page=1&li
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { identities, total } = await actorhub.listTalent({ query: 'chef', limit: 20 })
@@ -304,7 +304,7 @@ curl -X POST https://api.actorhub.ai/api/v1/pricing/quote \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const quote = await actorhub.quote({
@@ -353,12 +353,12 @@ Example response:
 }
 ```
 
-- Money in this response is a decimal string, not a number.
+- Money in this response is a decimal string ("240.00"), not a number. The license, wallet and revenue routes answer numbers (240.0) for the same amounts; the API keeps both as they are. Parse every amount as a decimal: Decimal(value) in Python, a decimal library or integer cents in JavaScript.
 - The quote prices calendar units. The license call takes duration_days. Use 1 day per day, 7 per week, 30 per month and 365 per year so the license is priced like the quote.
 
 ## Wallet
 
-Only for buying licenses from your own server with POST /agent/license: they are paid from a prepaid wallet in US dollars, which a person on your team funds through a hosted checkout page. Your users buying in the embedded screens pay in the checkout themselves; you fund nothing. The wallet, its admin screen and its webhook events are turned on for your account on request.
+Only for buying licenses from your own server with POST /agent/license: they are paid from a prepaid wallet in US dollars, which a person on your team funds through a hosted checkout page. Your users buying in the embedded screens pay in the checkout themselves; you fund nothing. The wallet, its admin screen and its webhook events are turned on for your account on request. Amounts here are JSON numbers in USD (5000.0), while POST /pricing/quote answers decimal strings ("240.00"). Parse money as a decimal (Decimal in Python; a decimal library or integer cents in JavaScript), never as a float you add up.
 
 ### GET /agent/wallet
 
@@ -393,7 +393,7 @@ curl https://api.actorhub.ai/api/v1/agent/wallet \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const wallet = await actorhub.wallet()
@@ -445,7 +445,7 @@ Example response:
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `amount_usd` | number (query) | yes | The amount to add, in USD. Must be greater than 0. Rounded to 2 decimals. This is a query parameter, not a JSON body. |
+| `amount_usd` | number | yes | The amount to add, in USD. Must be greater than 0. Rounded to 2 decimals. Send it in the JSON body. The query parameter ?amount_usd= of earlier versions still works; when both are sent, the body wins. |
 
 **Response**
 
@@ -464,16 +464,19 @@ Example response:
 | 409 | `demo_mode` | The account is in demo/test mode. Nothing was changed. |
 | 400 | `VALIDATION_ERROR` | amount_usd is 0 or negative. |
 | 404 | `NOT_FOUND` | The account behind the key was not found. |
+| 422 | `VALIDATION_ERROR` | amount_usd is missing from both the body and the query. |
 | 422 | `VALIDATION_ERROR` | The body or a parameter does not match the schema. error.details.errors lists each field, message and type. |
 | 503 | `INTERNAL_ERROR` | The payment provider is not available. Retry later. |
 
 ```bash
-curl -X POST "https://api.actorhub.ai/api/v1/agent/wallet/topup?amount_usd=1000" \
-  -H "X-API-Key: $ACTORHUB_API_KEY"
+curl -X POST https://api.actorhub.ai/api/v1/agent/wallet/topup \
+  -H "X-API-Key: $ACTORHUB_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount_usd": 1000 }'
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const topUp = await actorhub.topUpWallet(1000)
@@ -506,7 +509,7 @@ Example response:
 
 ## Licensing
 
-A license is the right to use one person for one use, in a territory, for a period. Create it from the wallet in one call, read the licenses your account holds, hand finished work back to the person, and let anyone check a license in public. The person can stop new licenses at any time. A license already bought stays valid until it ends.
+A license is the right to use one person for one use, in a territory, for a period. Create it from the wallet in one call, read the licenses your account holds, hand finished work back to the person, and let anyone check a license in public. The person can stop new licenses at any time. A license already bought stays valid until it ends. price_usd of a license is a JSON number (240.0); the per-use prices in scope.usages are decimal strings ("240.00"), like POST /pricing/quote. Parse money as a decimal (Decimal in Python; a decimal library or integer cents in JavaScript), never as a float you add up.
 
 ### POST /agent/license
 
@@ -623,7 +626,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/license \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const license = await actorhub.license(
@@ -700,7 +703,7 @@ Example response:
 - The response example leaves out creator_payout_usd and platform_fee_usd. Both are returned as numbers in USD.
 - Both SDKs send an Idempotency-Key on every license call and generate one when you do not pass it. Pass your own order id so a retry from a new process is also safe.
 - A license.created webhook is sent after the license is committed. A wallet.low_balance webhook is sent when the charge takes the balance under the threshold on your account.
-- When the person excludes brands, pass brand_domain. In Python it is a keyword option of the SDK call; from JavaScript, send it on the REST call.
+- When the person excludes brands, pass brand_domain. Both SDKs take it: brandDomain in JavaScript (sent as brand_domain), brand_domain in Python.
 - Several uses in one license: send "usage_types": ["tv", "social"] in place of usage_type. It is one license, one charge to the wallet and one certificate. The total is the sum of the price the person set for each use, with no bundle discount, and it is worked out on the server: a total sent in the request is not read.
 - Response for several uses: "scope": { "usage_type": "tv", "usage_types": ["tv", "social"], "usages": [{ "usage_type": "tv", "price_usd": "500.00" }, { "usage_type": "social", "price_usd": "200.00" }], ... }, "price_usd": 700.0.
 - Errors for several uses: an unknown use, the same use twice, an empty list or more than 9 uses answers 422. A use the person does not license answers 403 usage_blocked for the whole request. A request with a single usage_type behaves exactly as before.
@@ -748,7 +751,7 @@ curl "https://api.actorhub.ai/api/v1/agent/licenses?end_user_ref=u-42&status=act
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { items, total } = await actorhub.licenses.list({ endUserRef: 'u-42', status: 'active' })
@@ -841,7 +844,7 @@ curl https://api.actorhub.ai/api/v1/agent/licenses/3f2b8c1e-5d4a-4e6f-9a7b-1c2d3
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const license = await actorhub.licenses.get('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b')
@@ -924,7 +927,7 @@ curl https://api.actorhub.ai/api/v1/marketplace/licenses/3f2b8c1e-5d4a-4e6f-9a7b
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const check = await actorhub.verifyLicense('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b')
@@ -1027,7 +1030,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/license/3f2b8c1e-5d4a-4e6f-9a7
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const delivery = await actorhub.deliver('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b', {
@@ -1105,7 +1108,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/license/3f2b8c1e-5d4a-4e6f-9a7
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { status } = await actorhub.licensePackage.start('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b')
@@ -1167,7 +1170,7 @@ curl https://api.actorhub.ai/api/v1/agent/license/3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { status } = await actorhub.licensePackage.status('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b')
@@ -1228,7 +1231,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/license/3f2b8c1e-5d4a-4e6f-9a7
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { url, expiresIn } = await actorhub.licensePackage.link('3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b')
@@ -1331,7 +1334,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/negotiations \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const negotiation = await actorhub.negotiations.open({
@@ -1407,7 +1410,7 @@ Example response:
 
 - Answers 201.
 - A negotiation expires 14 days after it opens. An expired one cannot be settled.
-- When the person excludes brands, open the negotiation with the REST call and pass brand_domain.
+- When the person excludes brands, pass brand_domain. Both SDKs take it: brandDomain in JavaScript (sent as brand_domain), brand_domain in Python.
 - The negotiation.* webhooks are sent for negotiations run in the embedded screens. For negotiations opened with this route, read the response and poll GET /agent/negotiations/{negotiation_id}.
 - Several uses: the asking price is the sum of the price the person set for each use. A fixed negotiation price the person set is the price of one use and is not applied to several. An offer below the asking price is countered, not accepted. A use with no price set, or a use the person does not offer, rejects the offer. terms carries usage_types next to usage_type (the first use).
 - A license that comes out of a negotiation lists its uses with price_usd null for each: the price was agreed as one figure.
@@ -1465,7 +1468,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/negotiations/0e8f3a52-6c1d-4b7
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const negotiation = await actorhub.negotiations.offer('0e8f3a52-6c1d-4b7e-8f90-2a3b4c5d6e7f', {
@@ -1564,7 +1567,7 @@ Example response:
 | 409 | `demo_mode` | The account is in demo/test mode. Nothing was changed. |
 | 404 | `NOT_FOUND` | No such negotiation on this account. |
 | 409 | `CONFLICT` | The negotiation is not COUNTERED or ACCEPTED, or there is no offer from the person to accept. |
-| 402 | `INTERNAL_ERROR` | The wallet balance is below the agreed price. Branch on the HTTP status 402: top up, then accept again. |
+| 402 | `insufficient_credits` | The wallet balance is below the agreed price. error.details carries required_usd and balance_usd. Top up, then accept again. |
 | 409 | `expired` | The negotiation has expired. Open a new one. |
 | 403 | `talent_stopped` | The person, or their agency, stopped new licenses. |
 | 403 | `not_available` | The person is not listed for licensing at the moment. |
@@ -1581,7 +1584,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/negotiations/0e8f3a52-6c1d-4b7
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const negotiation = await actorhub.negotiations.accept('0e8f3a52-6c1d-4b7e-8f90-2a3b4c5d6e7f')
@@ -1678,7 +1681,7 @@ curl https://api.actorhub.ai/api/v1/agent/negotiations/0e8f3a52-6c1d-4b7e-8f90-2
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const negotiation = await actorhub.negotiations.get('0e8f3a52-6c1d-4b7e-8f90-2a3b4c5d6e7f')
@@ -1736,39 +1739,54 @@ Example response:
 
 ### GET /agent/negotiations
 
-**List your negotiations.** Returns the last 50 negotiations your account opened, newest first.
+**List your negotiations.** Returns the negotiations your account opened, newest first, a page at a time. Page with the cursor until next_cursor is null.
 
 - Auth: X-API-Key (server key)
 - Test mode: Works as in a live account.
+
+**Query and path parameters**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `limit` | integer (1 to 200) |  | Default 50. |
+| `cursor` | string |  | The next_cursor of the previous page. |
 
 **Response**
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `negotiations` | array |  | Up to 50 items, newest first. |
+| `negotiations` | array |  | Up to limit items, newest first. |
 | `negotiations[].negotiation_id` | string (uuid) |  | The negotiation. |
 | `negotiations[].identity_id` | string (uuid) |  | The person. |
 | `negotiations[].status` | string |  | OPEN, COUNTERED, ACCEPTED, REJECTED, EXPIRED or SIGNED. |
 | `negotiations[].standing_price_usd` | number \| null |  | The price of the offer on the table, in USD. |
 | `negotiations[].license_id` | string (uuid) \| null |  | The license, once issued. |
 | `negotiations[].created_at` | string \| null |  | ISO 8601 with a UTC offset. |
+| `next_cursor` | string \| null |  | Pass it as cursor for the next page. null on the last page. |
 
 **Errors**
 
 | Status | Code | When |
 |---|---|---|
 | 401 | `UNAUTHORIZED` | The key is unknown, revoked or expired, or the account that owns it is inactive. Also a read (GET) sent with no X-API-Key header. A write (POST, PUT, PATCH, DELETE) sent with no X-API-Key header at all is refused one step earlier, with 403 and a flat body, { "error": "csrf_validation_failed", "message": "..." }, not this envelope: send the header. |
+| 400 | `VALIDATION_ERROR` | The cursor is malformed. |
+| 422 | `VALIDATION_ERROR` | The body or a parameter does not match the schema. error.details.errors lists each field, message and type. |
 
 ```bash
-curl https://api.actorhub.ai/api/v1/agent/negotiations \
+curl "https://api.actorhub.ai/api/v1/agent/negotiations?limit=50" \
   -H "X-API-Key: $ACTORHUB_API_KEY"
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
-const { negotiations } = await actorhub.negotiations.list()
+let cursor: string | null = null
+do {
+  const page = await actorhub.negotiations.list({ limit: 50, cursor })
+  for (const n of page.negotiations) console.log(n.negotiationId, n.status)
+  cursor = page.nextCursor
+} while (cursor)
 ```
 
 ```python
@@ -1776,9 +1794,14 @@ import os
 from actorhub import ActorHub
 client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
 
-result = client.negotiations.list()
-for n in result.negotiations:
-    print(n.negotiation_id, n.status)
+cursor = None
+while True:
+    page = client.negotiations.list(limit=50, cursor=cursor)
+    for n in page.negotiations:
+        print(n.negotiation_id, n.status)
+    cursor = page.next_cursor
+    if cursor is None:
+        break
 ```
 
 Example response:
@@ -1794,11 +1817,13 @@ Example response:
       "license_id": null,
       "created_at": "2026-11-27T10:15:02.418377+00:00"
     }
-  ]
+  ],
+  "next_cursor": null
 }
 ```
 
-- There are no paging parameters: the list is capped at 50.
+- Without limit and cursor the answer is the first 50, as before 0.10.0, now with next_cursor.
+- The cursor marks the last row of a page, so a negotiation opened while you page neither repeats nor hides a row.
 
 ## Platform Kit: server calls
 
@@ -1839,7 +1864,7 @@ The Platform Kit shows ACTORHUB screens inside your product, in your colors, log
 | 403 | `FORBIDDEN` | The key is a self-serve key (tier free). This route needs a partner key issued by ACTORHUB. |
 | 400 | `VALIDATION_ERROR` | The request carried an Origin header. Call this route from your server, never from a browser. |
 | 422 | `VALIDATION_ERROR` | role is missing or unknown, a client session has no end_user.ref, ttl_minutes is outside 5 to 720, or a field is malformed. |
-| 422 | `INTERNAL_ERROR` | screens names a screen that does not belong to the role. The code is INTERNAL_ERROR (not VALIDATION_ERROR) because this refusal does not name its own code; error.message lists the known screens. Branch on the status 422. |
+| 422 | `VALIDATION_ERROR` | screens names a screen that does not belong to the role. error.message lists the known screens. |
 | 503 | `unavailable` | The account mode could not be read. Writes are refused until it can. Retry shortly. |
 
 ```bash
@@ -1856,7 +1881,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/embed/sessions \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { url, expiresAt } = await actorhub.embed.createSession({
@@ -1931,7 +1956,7 @@ curl https://api.actorhub.ai/api/v1/agent/embed/theme \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { theme, saved } = await actorhub.embed.getTheme()
@@ -2004,7 +2029,7 @@ Example response:
 | 403 | `FORBIDDEN` | The key is a self-serve key (tier free). This route needs a partner key issued by ACTORHUB. |
 | 400 | `VALIDATION_ERROR` | The request carried an Origin header. Call this route from your server, never from a browser. |
 | 409 | `demo_mode` | site_url was sent by an account in demo/test mode. |
-| 422 | `INTERNAL_ERROR` | A theme value is wrong (a color that is not hex, an unknown color key, logo_url that is not https, a radius outside 0 to 32), or the site could not be read. error.message says which. Branch on the status 422. |
+| 422 | `VALIDATION_ERROR` | A theme value is wrong (a color that is not hex, an unknown color key, logo_url that is not https, a radius outside 0 to 32), or the site could not be read. error.message says which. |
 | 422 | `VALIDATION_ERROR` | The body or a parameter does not match the schema. error.details.errors lists each field, message and type. |
 
 ```bash
@@ -2021,7 +2046,7 @@ curl -X PUT https://api.actorhub.ai/api/v1/agent/embed/theme \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 await actorhub.embed.setTheme({
@@ -2108,7 +2133,7 @@ curl https://api.actorhub.ai/api/v1/agent/embed/origins \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { origins } = await actorhub.embed.getOrigins()
@@ -2161,7 +2186,7 @@ Example response:
 | 400 | `VALIDATION_ERROR` | The request carried an Origin header. Call this route from your server, never from a browser. |
 | 409 | `demo_mode` | The account is in demo/test mode. Nothing was changed. |
 | 422 | `VALIDATION_ERROR` | origins is missing, or holds more than 10 values. |
-| 422 | `INTERNAL_ERROR` | A value is not a valid origin (it has a path, it is http on a public host, or it is a bare "*"). error.message says which. Branch on the status 422. |
+| 422 | `VALIDATION_ERROR` | A value is not a valid origin (it has a path, it is http on a public host, or it is a bare "*"). error.message says which. |
 
 ```bash
 curl -X PUT https://api.actorhub.ai/api/v1/agent/embed/origins \
@@ -2171,7 +2196,7 @@ curl -X PUT https://api.actorhub.ai/api/v1/agent/embed/origins \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 await actorhub.embed.setOrigins(['https://app.example.com', 'https://*.example.com'])
@@ -2240,7 +2265,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/products/resolve \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const product = await actorhub.resolveProduct('https://shop.example.com/products/glow-serum')
@@ -2310,7 +2335,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/create/image \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const job = await actorhub.createImage({
@@ -2410,7 +2435,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/create/talent-video \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const job = await actorhub.createTalentVideo({
@@ -2518,7 +2543,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/create/ad \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const job = await actorhub.createAd({
@@ -2597,7 +2622,7 @@ curl "https://api.actorhub.ai/api/v1/agent/creations?limit=8" \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { creations } = await actorhub.listCreations({ limit: 8 })
@@ -2667,7 +2692,7 @@ curl https://api.actorhub.ai/api/v1/agent/creations/b1946ac9-2f3d-4c8e-a5b7-6d8e
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const creation = await actorhub.getCreation('b1946ac9-2f3d-4c8e-a5b7-6d8e9f0a1b2c')
@@ -2745,7 +2770,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/talents/sessions \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const session = await actorhub.partnerTalent.createSession({
@@ -2822,7 +2847,7 @@ curl "https://api.actorhub.ai/api/v1/agent/talents?limit=50&offset=0" \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const talents = await actorhub.partnerTalent.list({ limit: 50 })
@@ -2896,7 +2921,7 @@ curl https://api.actorhub.ai/api/v1/agent/talents/7c9e6679-7425-40de-944b-e07fc1
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const talent = await actorhub.partnerTalent.get('7c9e6679-7425-40de-944b-e07fc1f90ae7')
@@ -2962,7 +2987,7 @@ curl https://api.actorhub.ai/api/v1/agent/talents/7c9e6679-7425-40de-944b-e07fc1
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const summary = await actorhub.partnerTalent.summary('7c9e6679-7425-40de-944b-e07fc1f90ae7')
@@ -3023,7 +3048,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/talents/7c9e6679-7425-40de-944
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { url } = await actorhub.partnerTalent.homeLink('7c9e6679-7425-40de-944b-e07fc1f90ae7')
@@ -3093,7 +3118,7 @@ curl "https://api.actorhub.ai/api/v1/agent/shop-links?end_user_ref=u-42" \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { shopLinks } = await actorhub.shopLinks.list({ endUserRef: 'u-42' })
@@ -3175,7 +3200,7 @@ curl -X POST "https://api.actorhub.ai/api/v1/agent/shop-links/$ID/budget?end_use
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { checkoutUrl } = await actorhub.shopLinks.fundBudget(id, 300, { endUserRef: 'u-42' })
@@ -3228,7 +3253,7 @@ curl -X POST "https://api.actorhub.ai/api/v1/agent/shop-links/$ID/end?end_user_r
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const link = await actorhub.shopLinks.end(id, { endUserRef: 'u-42' })
@@ -3283,7 +3308,7 @@ curl -X POST "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys?end_use
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { key } = await actorhub.shopLinks.salesKeys.create({ endUserRef: 'u-42' })
@@ -3338,7 +3363,7 @@ curl "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys?end_user_ref=u-
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { keys } = await actorhub.shopLinks.salesKeys.list({ endUserRef: 'u-42' })
@@ -3401,7 +3426,7 @@ curl -X PUT "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys/$KEY_ID/
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { webhookUrl, topic } = await actorhub.shopLinks.salesKeys.setShopifySecret(keyId, secret, { endUserRef: 'u-42' })
@@ -3463,7 +3488,7 @@ curl -X DELETE "https://api.actorhub.ai/api/v1/agent/shop-links/sales-keys/$KEY_
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 await actorhub.shopLinks.salesKeys.revoke(keyId, { endUserRef: 'u-42' })
@@ -3524,7 +3549,7 @@ curl -X POST https://api.actorhub.ai/api/v1/shop-links/sales \
 ```
 
 ```js
-import { reportShopLinkSale } from '@actorhubai/platform-sdk'
+import { reportShopLinkSale } from '@actorhubai/sdk'
 
 // ahRef: the ah_ref value your store kept from the landing page
 const sale = await reportShopLinkSale({ salesKey: process.env.SALES_KEY ?? '', code: ahRef, amount: 129, orderRef: '1001' })
@@ -3549,7 +3574,7 @@ Example response:
 
 ## Revenue
 
-Your account earns a share on licenses of creators you brought and on licenses your end users buy in the embedded screens. The share is agreed per partner. Read what you earned and ask for a payout.
+Your account earns a share on licenses of creators you brought and on licenses your end users buy in the embedded screens. The share is agreed per partner. Read what you earned and ask for a payout. Amounts here are JSON numbers in USD, while POST /pricing/quote answers decimal strings. Parse money as a decimal (Decimal in Python; a decimal library or integer cents in JavaScript), never as a float you add up.
 
 ### GET /agent/revenue
 
@@ -3599,7 +3624,7 @@ curl "https://api.actorhub.ai/api/v1/agent/revenue?format=csv" \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const report = await actorhub.revenue.get()
@@ -3685,7 +3710,7 @@ curl -X POST https://api.actorhub.ai/api/v1/agent/revenue/payouts \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const payout = await actorhub.revenue.requestPayout({ amountUsd: 120, note: 'November' })
@@ -3778,7 +3803,7 @@ curl -X POST https://api.actorhub.ai/api/v1/webhooks/subscriptions \
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const webhook = await actorhub.webhooks.create({
@@ -3864,7 +3889,7 @@ curl "https://api.actorhub.ai/api/v1/webhooks/subscriptions?page=1&page_size=20"
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { items, total } = await actorhub.webhooks.list({ page: 1, pageSize: 20 })
@@ -3955,7 +3980,7 @@ curl https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3f-4a5b-8c
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const webhook = await actorhub.webhooks.get('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d')
@@ -4053,7 +4078,7 @@ curl -X PATCH https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const webhook = await actorhub.webhooks.update('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d', {
@@ -4132,7 +4157,7 @@ curl -X DELETE https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 await actorhub.webhooks.delete('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d')
@@ -4189,7 +4214,7 @@ curl "https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3f-4a5b-8
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const { items } = await actorhub.webhooks.deliveries('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d', {
@@ -4282,7 +4307,7 @@ curl -X POST https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3f
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const delivery = await actorhub.webhooks.retryDelivery(
@@ -4378,7 +4403,7 @@ curl -X POST https://api.actorhub.ai/api/v1/webhooks/subscriptions/9d2c7b1a-4e3f
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 const result = await actorhub.webhooks.test('9d2c7b1a-4e3f-4a5b-8c6d-7e8f9a0b1c2d', { eventType: 'payment.completed' })
@@ -4459,6 +4484,24 @@ curl "https://api.actorhub.ai/api/v1/webhooks/deliveries?status=failed&limit=20"
   -H "X-API-Key: $ACTORHUB_API_KEY"
 ```
 
+```js
+import { ActorHub } from '@actorhubai/sdk'
+const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
+
+const { items } = await actorhub.webhooks.allDeliveries({ status: 'failed', limit: 20 })
+for (const d of items) console.log(d.eventType, d.httpStatus, d.error)
+```
+
+```python
+import os
+from actorhub import ActorHub
+client = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
+
+log = client.webhooks.all_deliveries(status="failed", limit=20)
+for d in log.items:
+    print(d.event_type, d.http_status, d.error)
+```
+
 Example response:
 
 ```json
@@ -4484,7 +4527,6 @@ Example response:
 }
 ```
 
-- REST only: the SDKs have no method for it yet.
 - Only your own subscriptions are listed, whatever filter is sent.
 
 ## Audit events
@@ -4555,7 +4597,7 @@ curl "https://api.actorhub.ai/api/v1/audit/events?since=2026-11-27T00:00:00Z&kin
 ```
 
 ```js
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY })
 
 let cursor
@@ -4600,7 +4642,7 @@ Example response:
       "success": true,
       "description": null,
       "ip_address": "203.0.113.10",
-      "user_agent": "actorhub-js/0.9.0",
+      "user_agent": "actorhub-js/0.10.0",
       "request_id": "req_8f2k1m9x",
       "request_path": "/api/v1/identity/verify",
       "request_method": "POST",

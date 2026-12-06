@@ -286,7 +286,7 @@ class TestPlatformFlow:
         route = respx.post(f"{API}/agent/license").mock(
             return_value=Response(
                 402,
-                json={"success": False, "error": {"code": "INTERNAL_ERROR", "message": "Top up", "details": None}},
+                json={"success": False, "error": {"code": "insufficient_credits", "message": "Top up", "details": None}},
             )
         )
         with pytest.raises(PaymentRequiredError):

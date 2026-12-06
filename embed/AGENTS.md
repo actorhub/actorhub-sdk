@@ -3,9 +3,9 @@
 This package is the browser half of the ACTORHUB Platform Kit: it mounts ACTORHUB's screens
 (marketplace, checkout, licenses, creation, talent signup, an admin panel) in an iframe inside
 this product, reports their events and keeps the iframe as tall as its content. It is written for
-version 0.9.0, the version of the package it ships in.
+version 0.10.0, the version of the package it ships in.
 
-The server half is the server SDK (`@actorhubai/platform-sdk` for Node, `actorhub-platform` for
+The server half is the server SDK (`@actorhubai/sdk` for Node, `actorhub` for
 Python). Its
 `AGENTS.md` has the whole integration, step by step. The reference is the `docs/` folder of the
 public repository `actorhub/actorhub-sdk`: where this file disagrees with it, follow `docs/`.
@@ -20,7 +20,7 @@ You need no other link.
    repository `actorhub/actorhub-sdk`, and downloads with no GitHub login:
 
    ```bash
-   npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz
+   npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz
    ```
 3. **The url comes from your server.** A server route (for example `GET /api/actorhub/session`,
    behind the product's own login) mints a session with the server SDK and returns `{ url }` with
@@ -128,8 +128,10 @@ function handleActorHubEvent(e: ActorHubEmbedEvent) {
 }
 ```
 
-In test mode the account reads the real catalogue and prices, and nothing is paid, issued or
-saved: `license.created` and `talent.signed_up` arrive with a null id and `test: true`.
+In test mode the account reads the real catalogue and prices, and nothing is paid:
+`license.created` and `talent.signed_up` arrive with a null id and `test: true`. A demo checkout
+does write a TEST license (never valid); its id is in the signed `license.created` webhook and in
+GET /agent/licenses. The browser event leaves it out because it is for UI only.
 
 ## Framing origins
 

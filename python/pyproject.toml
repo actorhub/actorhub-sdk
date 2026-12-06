@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "actorhub-platform"
-version = "0.9.0"
+name = "actorhub"
+version = "0.10.0"
 description = "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated."
 readme = "README.md"
 license = { text = "MIT" }

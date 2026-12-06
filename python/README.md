@@ -16,23 +16,23 @@ Straight from the GitHub Release of this version in the public repository
 `github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl
 ```
 
 Or from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
 ```
 
-The distribution is `actorhub-platform`; the import is `actorhub`. It ships type information
+The distribution and the import are both `actorhub`. It ships type information
 (`py.typed`).
 
 The code is open source under the MIT license. To call the API you need an API key, issued by
 ACTORHUB: a test key on request (shilo@actorhub.ai), a live key after approval.
 
-The public `actorhub` on PyPI is a different package, the open consent client, and provides a module of the same name: do not
-install it in the same environment.
+Since 0.10.0 this SDK is published under the name `actorhub`, the name of the earlier consent
+client, which it replaces; consent checks are part of this SDK as `check_consent`.
 
 Read the API key from the environment (`ACTORHUB_API_KEY`) on your server only. Never put it in
 browser code.
@@ -205,7 +205,7 @@ if deal.next_step == "accept_or_counter":
 # deal.next_step: "licensed" (deal.license_id is set) or "awaiting_talent_approval"
 
 client.negotiations.get(deal.negotiation_id)
-client.negotiations.list()
+page = client.negotiations.list(limit=50)        # newest first; page.next_cursor -> cursor=
 ```
 
 ## Custom performance profiles
@@ -274,6 +274,7 @@ client.webhooks.delete(hook.id)
 
 client.webhooks.test(hook.id)                           # send a test event now
 client.webhooks.deliveries(hook.id, status="failed")    # what failed and why
+client.webhooks.all_deliveries(status="failed")         # the same, across every subscription
 client.webhooks.retry_delivery(hook.id, delivery_id)
 ```
 

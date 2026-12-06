@@ -875,6 +875,41 @@ export interface WebhookDeliveryListResponse {
   total: number;
 }
 
+/** One delivery in the account's log, across all its subscriptions. */
+export interface WebhookDeliveryLogItem {
+  deliveryId: string;
+  eventId: string;
+  eventType: string;
+  subscriptionId: string;
+  attempt: number;
+  status: WebhookDeliveryStatus;
+  /** What your endpoint answered, when it answered. */
+  httpStatus: number | null;
+  /** The first 500 characters of your endpoint's answer. */
+  responseBodySnippet: string | null;
+  latencyMs: number | null;
+  error: string | null;
+  createdAt: string | null;
+  nextRetryAt: string | null;
+  /** A delivery of a test event. */
+  test: boolean;
+}
+
+export interface WebhookDeliveryLogResponse {
+  /** Newest first. */
+  items: WebhookDeliveryLogItem[];
+  limit: number;
+}
+
+export interface WebhookDeliveryLogOptions {
+  /** 1 to 100, default 50. */
+  limit?: number;
+  /** Every delivery of one event, retries included. */
+  eventId?: string;
+  status?: WebhookDeliveryStatus;
+  subscriptionId?: string;
+}
+
 export interface WebhookTestResult {
   success: boolean;
   statusCode: number | null;
@@ -978,7 +1013,17 @@ export interface NegotiationSummary {
 }
 
 export interface NegotiationListResponse {
+  /** Newest first. */
   negotiations: NegotiationSummary[];
+  /** Pass it as `cursor` for the next page. null on the last page. */
+  nextCursor: string | null;
+}
+
+export interface NegotiationListOptions {
+  /** 1 to 200, default 50. */
+  limit?: number;
+  /** The `nextCursor` of the previous page. null or absent: the first page. */
+  cursor?: string | null;
 }
 
 

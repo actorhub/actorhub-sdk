@@ -498,6 +498,30 @@ class WebhookDeliveryList(_Open):
     total: int = 0
 
 
+class WebhookDeliveryLogItem(_Open):
+    """One delivery in the account's log, across all its subscriptions.
+    status: pending, success, failed or retrying."""
+    delivery_id: str
+    event_id: str
+    event_type: str
+    subscription_id: str
+    attempt: int = 0
+    status: str
+    http_status: Optional[int] = None  # what your endpoint answered
+    response_body_snippet: Optional[str] = None  # its first 500 characters
+    latency_ms: Optional[int] = None
+    error: Optional[str] = None
+    created_at: Optional[str] = None
+    next_retry_at: Optional[str] = None
+    test: bool = False
+
+
+class WebhookDeliveryLog(_Open):
+    """Newest first."""
+    items: List[WebhookDeliveryLogItem] = Field(default_factory=list)
+    limit: int = 50
+
+
 class WebhookTestResult(_Open):
     success: bool
     status_code: Optional[int] = None
@@ -547,7 +571,10 @@ class NegotiationSummary(_Open):
 
 
 class NegotiationList(_Open):
+    """Newest first. Pass ``next_cursor`` as ``cursor`` for the next page;
+    it is None on the last page."""
     negotiations: List[NegotiationSummary] = Field(default_factory=list)
+    next_cursor: Optional[str] = None
 
 
 class ApiKeyStatus(_Open):

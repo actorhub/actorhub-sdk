@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACTORHUB in FastAPI</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  </style>
+  <!-- The browser package's mount(), served by ACTORHUB (window.ActorHubEmbed).
+       With a Content-Security-Policy, allow https://actorhub.ai in script-src and frame-src.
+       To serve it yourself instead, copy dist/ of @actorhubai/embed and import mount from its index.mjs. -->
+  <script src="https://actorhub.ai/embed/v1.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Your product</h1>
+    <p id="status">Loading...</p>
+    <div id="actorhub"></div>
+  </main>
+  <script>
+    const status = document.getElementById('status');
+
+    async function open() {
+      // A fresh session each time the screens open.
+      const r = await fetch('/api/actorhub/session', { cache: 'no-store' });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.detail || 'HTTP ' + r.status);
+      status.hidden = true;
+      window.ActorHubEmbed.mount(document.getElementById('actorhub'), {
+        url: body.url,
+        // UI only: toasts, badges, refreshes. Access is granted from the webhook on the server.
+        onEvent: (e) => { if (e.type === 'license.created') console.log('license created (UI event)', e.license_id); },
+      });
+    }
+
+    open().catch((e) => { status.textContent = e.message; });
+  </script>
+</body>
+</html>

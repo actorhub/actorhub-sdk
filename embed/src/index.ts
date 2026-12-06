@@ -24,8 +24,10 @@ export type ActorHubEmbedEvent =
   /**
    * A licence was issued after a confirmed payment (or the talent's approval).
    * In test mode it is sent after the demo checkout with `license_id: null`
-   * and `test: true`: nothing was paid or issued. UI only: grant access from
-   * the signed `payment.completed` webhook on your server.
+   * and `test: true`: nothing was paid, and the TEST license that was written
+   * is never valid. Its id is in the signed `license.created` webhook and in
+   * GET /agent/licenses; this event is UI only, so it leaves the id out.
+   * Grant access from the signed `payment.completed` webhook on your server.
    */
   | { type: 'license.created'; license_id: string | null; test?: true }
   /** An offer in a negotiation changed. */

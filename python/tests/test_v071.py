@@ -18,6 +18,7 @@ from actorhub import (
     EmbedTheme,
     WebhookVerificationError,
     construct_webhook_event_v2,
+    is_older_version,
     verify_webhook_v2,
 )
 from actorhub.webhooks import WEBHOOK_V2_TOLERANCE_SECONDS
@@ -31,7 +32,7 @@ HEADER = f"t={T},v1={V1}"
 
 
 def test_version():
-    assert SDK_VERSION >= "0.7.1"
+    assert not is_older_version(SDK_VERSION, "0.7.1")  # by number: "0.10.0" < "0.7.1" as strings
     assert actorhub.__version__ == SDK_VERSION
 
 

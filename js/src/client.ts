@@ -66,6 +66,8 @@ import {
   Creation,
   WaitForCreationOptions,
   WebhookDeliveryListResponse,
+  WebhookDeliveryLogResponse,
+  WebhookDeliveryLogOptions,
   WebhookDelivery,
   WebhookTestResult,
   CustomProfileRequest,
@@ -73,6 +75,7 @@ import {
   OpenNegotiationRequest,
   Negotiation,
   NegotiationListResponse,
+  NegotiationListOptions,
   ApiKeyStatus,
   VerifyNonce,
   AuditEventsRequest,
@@ -97,7 +100,7 @@ import {
   CreationTimeoutError,
 } from './errors';
 
-export const SDK_VERSION = '0.9.0';
+export const SDK_VERSION = '0.10.0';
 
 /** Parse "1.2.3" (a suffix after the third number is ignored). */
 function versionParts(v: string | null | undefined): [number, number, number] | null {
@@ -614,7 +617,7 @@ export class ActorHub {
       throw new ValidationError('amountUsd must be positive');
     }
     return this.request<TopUpResponse>('POST', '/api/v1/agent/wallet/topup', {
-      params: { amountUsd },
+      body: { amountUsd },
       retry: false,
     });
   }
@@ -824,9 +827,14 @@ export class ActorHub {
         body: { ...options },
         retry: false,
       }),
-    /** Your latest 50 negotiations, newest first. */
-    list: (): Promise<NegotiationListResponse> =>
-      this.request<NegotiationListResponse>('GET', '/api/v1/agent/negotiations'),
+    /**
+     * Your negotiations, newest first: 50 by default, up to 200 with `limit`.
+     * Pass `nextCursor` back as `cursor` for the next page; it is null on the last.
+     */
+    list: (options?: NegotiationListOptions): Promise<NegotiationListResponse> =>
+      this.request<NegotiationListResponse>('GET', '/api/v1/agent/negotiations', {
+        params: { limit: options?.limit, cursor: options?.cursor },
+      }),
     get: (negotiationId: string): Promise<Negotiation> =>
       this.request<Negotiation>(
         'GET',
@@ -1111,6 +1119,20 @@ export class ActorHub {
         `/api/v1/webhooks/subscriptions/${encodeURIComponent(webhookId)}/deliveries`,
         { params: { page: options?.page, pageSize: options?.pageSize, status: options?.status } }
       ),
+    /**
+     * The deliveries of every subscription of this account, newest first, to
+     * see what your endpoint answered. Filter by `eventId`, `status` or
+     * `subscriptionId`.
+     */
+    allDeliveries: (options?: WebhookDeliveryLogOptions): Promise<WebhookDeliveryLogResponse> =>
+      this.request<WebhookDeliveryLogResponse>('GET', '/api/v1/webhooks/deliveries', {
+        params: {
+          limit: options?.limit,
+          eventId: options?.eventId,
+          status: options?.status,
+          subscriptionId: options?.subscriptionId,
+        },
+      }),
     /** Send a failed delivery again. */
     retryDelivery: (webhookId: string, deliveryId: string): Promise<WebhookDelivery> =>
       this.request<WebhookDelivery>(

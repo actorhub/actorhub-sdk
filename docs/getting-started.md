@@ -1,22 +1,22 @@
 # Getting started
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Install
 
-The SDK is open source under the MIT license. It lives in the public repository https://github.com/actorhub/actorhub-sdk: the source, one tag and GitHub Release per version with the built packages attached, and this reference as Markdown in docs/. The packages download straight from the release, with no GitHub login. The public @actorhubai/sdk on npm and actorhub on PyPI are a different product, the open consent client.
+The SDK is open source under the MIT license. It lives in the public repository https://github.com/actorhub/actorhub-sdk: the source, one tag and GitHub Release per version with the built packages attached, and this reference as Markdown in docs/. The packages download straight from the release, with no GitHub login. The packages are named @actorhubai/sdk (npm) and actorhub (PyPI), the names of the earlier consent client, which this SDK replaces.
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on request, a live key after approval.
@@ -25,19 +25,19 @@ Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a 
 
 ## 1. Inspect the repo and install the SDK packages
 - Detect the backend (Node/TypeScript 18+ or Python 3.9+) and the frontend (React 17+ or plain JS).
-- Install only what this project needs, pinned to 0.9.0. The packages are attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk, and download with no GitHub login:
+- Install only what this project needs, pinned to 0.10.0. The packages are attached to the GitHub Release of https://github.com/actorhub/actorhub-sdk, and download with no GitHub login:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl    # server, Python 3.9+
 ```
 
 - For Python, the same version also installs from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
 ```
 
 - Read the AGENTS.md and README inside the installed server SDK for exact method signatures and types.
@@ -69,7 +69,7 @@ pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirector
 - Fetch { url } from the new route.
 - React: import { ActorHubEmbed } from '@actorhubai/embed/react' and render <ActorHubEmbed url={url} onEvent={...} />.
 - Plain JS: import { mount } from '@actorhubai/embed' and call mount(containerEl, { url, onEvent }). Without a bundler, serve node_modules/@actorhubai/embed/dist as static files and map the name with <script type="importmap">{"imports":{"@actorhubai/embed":"/<that path>/index.mjs"}}</script>.
-- Use onEvent for UI only (ready, resize, navigate, license.created, negotiation.updated, creation.completed, talent.signed_up, agency.signed_up (test mode only)). In test mode license.created and talent.signed_up arrive with test: true and a null id.
+- Use onEvent for UI only (ready, resize, navigate, license.created, negotiation.updated, creation.completed, talent.signed_up, agency.signed_up (test mode only)). In test mode license.created and talent.signed_up arrive with test: true and a null id. That is expected: the TEST license of a demo checkout has a real id, carried by the license.created webhook and listed by GET /agent/licenses; the browser event is UI only, so it leaves the id out.
 - Hosted or bundled: import { loadHostedEmbed } from '@actorhubai/embed/hosted' and const { mount } = await loadHostedEmbed() loads the same mount from https://actorhub.ai/embed/v1.js, so ACTORHUB's fixes arrive without a new package. It runs a script from actorhub.ai in the page. Ask the developer which one their policy allows; with no preference use the hosted one.
 - If the app sets a Content-Security-Policy, add https://actorhub.ai to its frame-src directive (and to script-src when using the hosted mount).
 - If you write your own <iframe> instead of the package, give it allow="payment; clipboard-write; camera; microphone": the talent signup's live selfie needs the camera. If the app sends a Permissions-Policy header, allow the camera and microphone for https://actorhub.ai (camera=(self "https://actorhub.ai"), microphone=(self "https://actorhub.ai")), or the selfie step shows "Permission denied".
@@ -82,6 +82,7 @@ pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirector
   3. Compare with v1 in constant time (crypto.timingSafeEqual / hmac.compare_digest). Answer 401 on failure.
 - Parse the JSON only after the signature checks out. Deduplicate on event.id (in a database in production), answer 200 quickly.
 - Grant access on payment.completed, from event.data.end_user_ref, event.data.license_id and event.data.licensed_for. Treat license.created as confirmation only.
+- Parse money as a decimal, never as a float you add up: POST /pricing/quote answers decimal strings ("240.00"), the license, wallet and revenue routes answer numbers (240.0).
 - If your users can join as talent (the talent_signup screen), handle identity.verified: event.data.end_user_ref is your user, event.identity_id their ACTORHUB identity. Store that link. A session with screens ['talent_home', 'talent_signup'] serves both a user who joined and one who has not: talent_home offers "Join as talent" until they have.
 - If your users add shop links, handle promotion.approved, promotion.declined, sale.attributed and promotion.budget_low (each carries event.data.end_user_ref).
 - Answer 200 to any event type you do not handle: sdk.released reaches every subscription.
@@ -112,6 +113,8 @@ Create a subscription with that URL while the account is in test mode: it is a T
 Press Send test in the webhooks screen, or call POST /webhooks/subscriptions/{webhook_id}/test (optionally with { "event_type": "payment.completed" }): a sample arrives, signed exactly like a real delivery, with test: true. Verify it with verifyWebhookV2 / verify_webhook_v2. At most 10 test events a minute.
 
 Complete a demo checkout in the screens: payment.completed and license.created arrive at your test subscription with test: true and the id of the TEST license. GET /webhooks/deliveries shows every delivery and what your endpoint answered.
+
+The browser event license.created of the same checkout carries license_id: null. That is expected: the browser event is for the UI only and never grants anything, so in test mode it leaves the id out. The webhook carries the real id of the TEST license, and GET /agent/licenses lists it.
 
 ```bash
 ngrok http 3000

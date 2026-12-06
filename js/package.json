@@ -1,6 +1,6 @@
 {
-  "name": "@actorhubai/platform-sdk",
-  "version": "0.9.0",
+  "name": "@actorhubai/sdk",
+  "version": "0.10.0",
   "description": "Client for the ACTORHUB platform API: find verified people, price and license their likeness, make content with them, deliver it to them, and check consent before anything is generated.",
   "repository": {
     "type": "git",
@@ -8,7 +8,7 @@
     "directory": "js"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public"
   },
   "main": "dist/index.js",
   "module": "dist/index.mjs",

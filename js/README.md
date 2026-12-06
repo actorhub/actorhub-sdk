@@ -15,11 +15,11 @@ Straight from the GitHub Release of this version in the public repository
 `github.com/actorhub/actorhub-sdk`. No GitHub account is needed:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz
 ```
 
-The public `@actorhubai/sdk` on npm is a different package, the open consent client. Do not
-install it for this.
+Since 0.10.0 this SDK is published under the name `@actorhubai/sdk`, the name of the earlier
+consent client, which it replaces; consent checks are part of this SDK as `checkConsent`.
 
 The code is open source under the MIT license. To call the API you need an API key, issued by
 ACTORHUB: a test key on request (shilo@actorhub.ai), a live key after approval.
@@ -30,7 +30,7 @@ browser code.
 ## Quick start: the platform flow
 
 ```typescript
-import { ActorHub, PaymentRequiredError } from '@actorhubai/platform-sdk';
+import { ActorHub, PaymentRequiredError } from '@actorhubai/sdk';
 
 const client = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY! });
 
@@ -99,7 +99,7 @@ console.log(check.isValid, check.status, check.certificateNumber);
 Call these from your server only. A request that carries a browser `Origin` header is refused.
 
 ```typescript
-import { ActorHub, verifyWebhookV2 } from '@actorhubai/platform-sdk';
+import { ActorHub, verifyWebhookV2 } from '@actorhubai/sdk';
 
 const client = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY! });
 
@@ -212,7 +212,7 @@ if (deal.nextStep === 'accept_or_counter') {
 // deal.nextStep: 'licensed' (deal.licenseId is set) or 'awaiting_talent_approval'
 
 await client.negotiations.get(deal.negotiationId);
-await client.negotiations.list();
+const page = await client.negotiations.list({ limit: 50 });   // newest first; page.nextCursor -> { cursor }
 ```
 
 ## Custom performance profiles
@@ -260,7 +260,7 @@ const { key } = await client.shopLinks.salesKeys.create({ endUserRef: 'u-42' });
 On the store's server, no API key needed:
 
 ```typescript
-import { reportShopLinkSale } from '@actorhubai/platform-sdk';
+import { reportShopLinkSale } from '@actorhubai/sdk';
 await reportShopLinkSale({ salesKey: key, code: ahRef, amount: 129.9, currency: 'USD', orderRef: order.id });
 ```
 
@@ -291,6 +291,7 @@ await client.webhooks.delete(hook.id);
 
 await client.webhooks.test(hook.id);                               // send a test event now
 await client.webhooks.deliveries(hook.id, { status: 'failed' });   // what failed and why
+await client.webhooks.allDeliveries({ status: 'failed' });         // the same, across every subscription
 await client.webhooks.retryDelivery(hook.id, deliveryId);
 ```
 
@@ -300,7 +301,7 @@ A `t` more than 300 seconds from your clock is refused. Answer 401 when it fails
 
 ```typescript
 import express from 'express';
-import { verifyWebhookV2, constructWebhookEventV2, WebhookVerificationError } from '@actorhubai/platform-sdk';
+import { verifyWebhookV2, constructWebhookEventV2, WebhookVerificationError } from '@actorhubai/sdk';
 
 app.post('/hooks/actorhub', express.raw({ type: '*/*' }), (req, res) => {
   if (!verifyWebhookV2(req.body, req.get('X-ActorHub-Signature-V2'), process.env.ACTORHUB_WEBHOOK_SECRET!)) {
@@ -366,7 +367,7 @@ import {
   PaymentRequiredError,
   PermissionDeniedError,
   RateLimitError,
-} from '@actorhubai/platform-sdk';
+} from '@actorhubai/sdk';
 
 try {
   await client.createTalentVideo({ identityId, brief: '...' });

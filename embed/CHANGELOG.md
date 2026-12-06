@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+
+Versioned with `@actorhubai/sdk` 0.10.0 (the server SDK's new name: it takes the npm name of the
+earlier consent client, which it replaces). No change to `mount`. The package is set to publish to
+the public npm registry; until it is published there, the GitHub Release link installs it. The
+type comment of `license.created` says why its `license_id` is null in test mode: the event is UI
+only, and the TEST license id is in the webhook and in GET /agent/licenses.
+
 ## 0.9.0
 
 Versioned with `@actorhubai/platform-sdk` 0.9.0. No change to `mount`. Open source under the MIT

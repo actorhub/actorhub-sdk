@@ -1,11 +1,18 @@
 # ACTORHUB Platform SDK
 
-Version **0.9.0** (2026-12-06). Open source under the [MIT license](LICENSE).
+[![CI](https://github.com/actorhub/actorhub-sdk/actions/workflows/test.yml/badge.svg)](https://github.com/actorhub/actorhub-sdk/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/actorhub/actorhub-sdk)](https://github.com/actorhub/actorhub-sdk/releases/latest)
+
+**New here? [Quickstart](docs/quickstart.md): from install to a working test checkout in 15 minutes.**
+
+Version **0.10.0** (2026-12-06). Open source under the [MIT license](LICENSE).
 
 This repository is everything your engineers need to put ACTORHUB inside your platform: the server
 SDKs for Node and Python, the browser package that mounts the embedded screens, the full API
-reference as Markdown, and one tag and GitHub Release per version.
+reference as Markdown, two small example apps, and one tag and GitHub Release per version.
 
+- [Quickstart](docs/quickstart.md)
 - [What ACTORHUB adds to your platform](#what-actorhub-adds-to-your-platform)
 - [Who does what](#who-does-what)
 - [How it works](#how-it-works)
@@ -54,7 +61,7 @@ behind it, inside its own product and in its own look:
 flowchart LR
   subgraph P["Your platform"]
     FE["Your page<br/>@actorhubai/embed"]
-    BE["Your server<br/>@actorhubai/platform-sdk / actorhub-platform"]
+    BE["Your server<br/>@actorhubai/sdk / actorhub"]
   end
   subgraph A["ACTORHUB"]
     API["API<br/>api.actorhub.ai"]
@@ -178,28 +185,28 @@ walk the whole dashboard; payments, payouts and bank details are off there and w
 The packages are attached to the GitHub Release of each version and download with no GitHub login:
 
 ```bash
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-platform-sdk-0.9.0.tgz    # server, Node 18+
-npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhubai-embed-0.9.0.tgz    # browser
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-sdk-0.10.0.tgz    # server, Node 18+
+npm install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhubai-embed-0.10.0.tgz    # browser
 
-pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.9.0/actorhub_platform-0.9.0-py3-none-any.whl    # server, Python 3.9+ (imported as actorhub)
+pip install https://github.com/actorhub/actorhub-sdk/releases/download/v0.10.0/actorhub-0.10.0-py3-none-any.whl    # server, Python 3.9+
 ```
 
 Python also installs straight from the tag:
 
 ```bash
-pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.9.0#subdirectory=python"
+pip install "git+https://github.com/actorhub/actorhub-sdk.git@v0.10.0#subdirectory=python"
 ```
 
 Installing needs nothing. To call the API you need a key, issued by ACTORHUB: a test key on
 request, a live key after approval ([Keys, test mode and going live](#keys-test-mode-and-going-live)).
 
-The public `@actorhubai/sdk` on npm and `actorhub` on PyPI are a different product, the open
-consent client. Do not install them for this integration.
+From 0.10.0 the SDK is published as `@actorhubai/sdk` (npm) and `actorhub` (PyPI), replacing the
+earlier consent client of the same names. The release links above work today.
 
 Then, on your server:
 
 ```ts
-import { ActorHub } from '@actorhubai/platform-sdk'
+import { ActorHub } from '@actorhubai/sdk'
 const actorhub = new ActorHub({ apiKey: process.env.ACTORHUB_API_KEY! })
 ```
 
@@ -209,6 +216,7 @@ from actorhub import ActorHub
 actorhub = ActorHub(api_key=os.environ["ACTORHUB_API_KEY"])
 ```
 
+[docs/quickstart.md](docs/quickstart.md) takes you to a working test checkout in 15 minutes, and
 [docs/getting-started.md](docs/getting-started.md) walks through the whole integration.
 
 ## Documentation
@@ -218,14 +226,16 @@ and whenever the docs change. This repository is the one place to read them.
 
 | File | What is in it |
 |---|---|
-| [architecture.md](docs/architecture.md) | How the pieces fit, who is responsible for what, and how a user of yours joins as talent with no sign-up form |
-| [accounts-keys-and-test-mode.md](docs/accounts-keys-and-test-mode.md) | Opening your account, creating the API key, every credential, test mode and live |
-| [getting-started.md](docs/getting-started.md) | Install and the integration step by step |
-| [embedded-screens.md](docs/embedded-screens.md) | Every screen, its events, mounting, CSP and permissions, your team's roles |
-| [webhooks.md](docs/webhooks.md) | Signing, a test vector, every event with its payload |
-| [api-reference.md](docs/api-reference.md) | Every REST call with fields, errors and examples |
-| [errors-and-limits.md](docs/errors-and-limits.md) | Error codes, rate limits, idempotency and retries |
-| [security-and-go-live.md](docs/security-and-go-live.md) | Security and data, the go-live checklist, versioning |
+| [quickstart.md](docs/quickstart.md) | From install to a working test checkout in 15 minutes: a session route, the screens in your page, and a verified webhook. Node first, Python beside it. |
+| [architecture.md](docs/architecture.md) | How the pieces fit, who is responsible for what, how a user of yours joins as talent with no sign-up form, and why the screens need no cookies. |
+| [accounts-keys-and-test-mode.md](docs/accounts-keys-and-test-mode.md) | Opening your account, creating the API key, every credential and where it lives, and what test mode does and does not do. |
+| [getting-started.md](docs/getting-started.md) | Install and the integration step by step, including how to start before you have a public server. |
+| [embedded-screens.md](docs/embedded-screens.md) | Every screen and its role, the events it sends to your page, mounting, CSP and permissions, and your team's roles. |
+| [webhooks.md](docs/webhooks.md) | Signing, a test vector for your verifier, and every event with its payload. |
+| [api-reference.md](docs/api-reference.md) | Every call: fields, errors, and curl, Node and Python examples. |
+| [errors-and-limits.md](docs/errors-and-limits.md) | The error envelope, every code and what to do about it, rate limits, idempotency and retries. |
+| [lifecycle-and-policies.md](docs/lifecycle-and-policies.md) | What happens when a talent withdraws or leaves, refunds and disputes, availability, and the rate limit of every route. |
+| [security-and-go-live.md](docs/security-and-go-live.md) | What protects your users and the talent, the go-live checklist, and how versions are announced. |
 
 **Working with a coding agent** (Claude Code, Cursor, Copilot): point it at this repository. Each
 package carries an `AGENTS.md` checklist, and `docs/` is the reference it follows.
@@ -236,10 +246,12 @@ package carries an `AGENTS.md` checklist, and `docs/` is the reference it follow
 
 | Path | What it is |
 |---|---|
-| `js/` | `@actorhubai/platform-sdk`, the Node/TypeScript server SDK |
-| `python/` | `actorhub-platform`, the Python server SDK (imported as `actorhub`) |
+| `js/` | `@actorhubai/sdk`, the Node/TypeScript server SDK |
+| `python/` | `actorhub`, the Python server SDK |
 | `embed/` | `@actorhubai/embed`, the browser package and its React component |
 | `docs/` | The API reference and guides, generated from the same source as your docs page |
+| `examples/` | Two small runnable apps: `nextjs-app-router` (Next.js) and `fastapi` (Python) |
+| `.github/workflows/` | The tests of every package, on each push and pull request |
 
 Each package has a README, a CHANGELOG, and an `AGENTS.md` written for coding agents (Claude Code,
 Cursor, Copilot).
@@ -278,9 +290,11 @@ built packages attached and its notes.
 
 ### This release
 
-- No API change. The SDK is open source under the MIT license, and the repository github.com/actorhub/actorhub-sdk is public.
-- Install straight from the GitHub Release of each version, with no GitHub login. An API key is still issued by ACTORHUB: a test key on request, a live key after approval.
-- A plain npm install in a clean copy of the js or embed folder works again: vite is pinned to 7 and each folder has its package-lock.json.
+- New package names: the SDK is published as @actorhubai/sdk on npm and actorhub on PyPI, the names of the earlier consent client, which it replaces. Consent checks are part of this SDK (checkConsent / check_consent). In Node change the import from @actorhubai/platform-sdk to @actorhubai/sdk; in Python the import stays actorhub. Installs from npm and PyPI work once the packages are published there; the GitHub Release links keep working.
+- webhooks.allDeliveries / webhooks.all_deliveries reads the delivery log of every subscription (GET /webhooks/deliveries).
+- negotiations.list pages: limit (up to 200) and cursor, with next_cursor in the answer. Without them it returns the first 50, as before.
+- The wallet top-up sends amount_usd in the JSON body; the query parameter still works.
+- A 4xx answer no longer carries the code INTERNAL_ERROR: a negotiation the wallet cannot cover is insufficient_credits, and a refused embed session, theme or origins value is VALIDATION_ERROR. The HTTP status is unchanged, so code that branches on it keeps working.
 
 ## Support
 

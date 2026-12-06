@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.10.0
+
+The package is now published as `actorhub` on PyPI, the name of the earlier consent client, which
+it replaces; consent checks are part of this SDK as `check_consent`. The import stays `actorhub`,
+so no code changes. If `actorhub-platform` is installed, uninstall it and install `actorhub`. The
+install from PyPI will work once the package is published there; until then, and after, the GitHub
+Release wheel installs the same package. The Node package is now `@actorhubai/sdk` on npm the same
+way.
+
+### Added
+- `webhooks.all_deliveries(limit=, event_id=, status=, subscription_id=)` (sync and async): the
+  delivery log of every subscription of the account (`GET /webhooks/deliveries`), newest first,
+  with what your endpoint answered. Models `WebhookDeliveryLog`, `WebhookDeliveryLogItem`.
+- `negotiations.list(limit=, cursor=)`: pages through every negotiation (limit 1 to 200, default
+  50). The answer has `next_cursor`, None on the last page. With no arguments it returns the first
+  50, as before.
+
+### Changed
+- `top_up_wallet` sends `amount_usd` in the JSON body. The API still accepts the query parameter.
+- Error codes: a 4xx answer no longer carries `INTERNAL_ERROR`. Accepting a negotiation the wallet
+  cannot cover is `insufficient_credits` (as for `license`), and a refused value on the embed
+  session, theme or origins calls is `VALIDATION_ERROR`. The HTTP status and the exception class
+  are unchanged, and the docs told you to branch on the status for these, so code written that way
+  keeps working.
+
+### Documentation
+- In test mode the browser event `license.created` has `license_id: null`, while the webhook
+  carries the real id of the TEST license, readable with `licenses.list()`. The browser event is
+  UI only.
+- `POST /pricing/quote` answers money as decimal strings, the license, wallet and revenue calls as
+  numbers. Parse money as `Decimal`.
+
 ## 0.9.0
 
 No API change. The SDK is open source under the MIT license, and the repository

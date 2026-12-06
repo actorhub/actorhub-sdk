@@ -1,6 +1,6 @@
 # Webhooks
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Webhooks
 
@@ -21,7 +21,7 @@ SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Gen
 
 HMAC-SHA256 with the secret of the subscription (returned once, when the subscription is created). Read t and v1 from X-ActorHub-Signature-V2. Compute the HMAC-SHA256 of the string "<t>.<raw body>", hex encoded, and compare it to v1 in constant time. Refuse a t that is more than 5 minutes from your clock. Verify the raw bytes you received: parsing and re-serializing the JSON changes them and the signature no longer matches.
 
-Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.9.0) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
+Use verifyWebhookV2 (Node) / verify_webhook_v2 (Python) from the SDK (0.10.0) and answer 401 on failure. They take the raw body, the X-ActorHub-Signature-V2 value and the secret, plus the current time for tests (`{ now }` / `now=`), and run the V2 check below. The legacy helpers verifyWebhook / verify_webhook check only the old X-ActorHub-Signature header, which can be replayed: do not use them.
 
 Answer with any 2xx within 30 seconds. Any other answer, a timeout or a connection error is a failure. Redirects are not followed. A failed delivery is tried up to 6 times in all: at once, then after 1 minute, 5 minutes, 30 minutes, 2 hours and 24 hours. Every retry sends the same body with the same event id and a fresh timestamp and signature. After 6 failed attempts in a row on a subscription, it is marked failing and receives no new events until you set active to true with PATCH. A single delivery can be queued again with the retry call.
 
@@ -934,13 +934,13 @@ We published a new version of the SDK. Sent to every subscription of your accoun
   "license_id": null,
   "data": {
     "kind": "platform",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "released_at": "2026-12-02",
     "required": false,
     "minimum": "0.7.0",
     "notes": ["The packages have new names, nothing else changed."],
-    "packages": { "npm": "@actorhubai/platform-sdk", "pip": "actorhub-platform", "embed": "@actorhubai/embed" },
-    "install": "https://github.com/actorhub/actorhub-sdk/releases/tag/v0.9.0"
+    "packages": { "npm": "@actorhubai/sdk", "pip": "actorhub", "embed": "@actorhubai/embed" },
+    "install": "https://github.com/actorhub/actorhub-sdk/releases/tag/v0.10.0"
   }
 }
 ```

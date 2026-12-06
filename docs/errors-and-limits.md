@@ -1,6 +1,6 @@
 # Errors and limits
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 Errors come back as JSON with a stable `code` you can branch on and a human message. Branch on the code, never on the message text.
 
@@ -38,14 +38,14 @@ Errors come back as JSON with a stable `code` you can branch on and a human mess
 | 409 | `demo_mode` | The account is in demo/test mode. The write was refused and nothing changed. error.details is { "test": true }. | Expected during a demo: do not retry. In the SDK it is a ConflictError; branch on err.code === "demo_mode". Ask ACTORHUB to switch the account to live. |
 | 409 | `expired` | The negotiation has expired. | Open a new negotiation. |
 | 409 | `CONFLICT` | The generic 409: the resource is not in a state that allows the call. Examples: a license that is not active, a package that is not ready, an Idempotency-Key still in flight. | Read error.message. Wait or fix the state, then retry. |
-| 422 | `VALIDATION_ERROR` | The body or a parameter does not match the schema. Caught before the route runs. | Read error.details.errors: each entry names the field, the message and the type. |
+| 422 | `VALIDATION_ERROR` | The body or a parameter does not match the schema (caught before the route runs), or the route refused a value and did not name its own code (since 0.10.0; before, those answered INTERNAL_ERROR). | When caught before the route, read error.details.errors: each entry names the field, the message and the type. Otherwise error.message says which value. |
 | 422 | `brand_required` | The person excludes some brands and the request names no brand. | Send brand_domain with the business domain of the brand, then retry. |
 | 422 | `duration_too_long` | A negotiated license runs at most 365 days, or less when the person set a lower ceiling. | Ask for a shorter duration. |
 | 429 | `busy` | The account already has the maximum number of videos being made. | Wait for one to finish, then retry. |
 | 429 | `daily_limit` | The key used its daily limit: creation credits, or onboarding links. | Wait until midnight UTC, or ask ACTORHUB to raise the limit. |
 | 429 | `RATE_LIMITED` | The generic 429 raised by a route. | Slow down and retry later. |
 | 429 | `rate_limit_exceeded` | Too many requests per minute. This answer comes from the rate limiter and does not use the standard envelope: the body is { "error": "rate_limit_exceeded", "message", "retry_after" }. | Wait the number of seconds in the Retry-After header. In the SDK it is a RateLimitError with code rate_limit_exceeded and retryAfter (Python retry_after). |
-| 500 | `INTERNAL_ERROR` | An unexpected error. The same code is also used by a few 402, 422, 502 and 503 answers that do not name their own code. | Branch on the HTTP status first. Retry a 500 or 503 later, and send us the X-Request-ID header of the answer. |
+| 500 | `INTERNAL_ERROR` | An unexpected error. The same code is also used by a few 502 and 503 answers that do not name their own code. A 4xx answer never carries it (since 0.10.0). | Branch on the HTTP status first. Retry a 500 or 503 later, and send us the X-Request-ID header of the answer. |
 | 503 | `unavailable` | The mode of the account could not be read, so writes are refused. | Retry shortly. |
 
 ## Limits

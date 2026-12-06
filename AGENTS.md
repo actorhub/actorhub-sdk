@@ -1,11 +1,13 @@
 # For coding agents
 
-This is the ACTORHUB Platform SDK 0.9.0, open source under MIT. Read in this order:
+This is the ACTORHUB Platform SDK 0.10.0, open source under MIT. Read in this order:
 
 1. `README.md`: what it does and how to install it.
-2. `docs/getting-started.md`: the integration step by step.
-3. The `AGENTS.md` of the package you are integrating: `js/` (Node server), `python/` (Python server), `embed/` (browser). Follow its checklist.
-4. `docs/`: the full reference. Where a package file and `docs/` disagree, follow `docs/`.
+2. `docs/quickstart.md`: the shortest working integration, in test mode.
+3. `docs/getting-started.md`: the integration step by step, as a checklist.
+4. The `AGENTS.md` of the package you are integrating: `js/` (Node server), `python/` (Python server), `embed/` (browser). Follow its checklist.
+5. `docs/`: the full reference. Where a package file and `docs/` disagree, follow `docs/`.
+6. `examples/`: two small runnable apps (Next.js, FastAPI) to copy from.
 
 Rules that hold for every integration:
 

@@ -1,6 +1,6 @@
 # Embedded screens
 
-SDK 0.9.0, updated 2 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
+SDK 0.10.0, updated 6 December 2026. API base https://api.actorhub.ai/api/v1. Generated from the ACTORHUB docs; do not edit by hand.
 
 ## Embedded screens
 
@@ -82,7 +82,7 @@ The person moved to another screen.
 
 ### license.created
 
-A license was issued after a confirmed payment in the checkout screen. In demo/test mode it is sent after the demo checkout with license_id null and test true.
+A license was issued after a confirmed payment in the checkout screen. In demo/test mode it is sent after the demo checkout with license_id null and test true. The webhook of the same name is different: in test mode it carries the real id of the TEST license the demo checkout wrote, and GET /agent/licenses lists that license. The browser event is for the UI only (a toast, a refresh) and never grants anything, so in test mode it does not carry the id: a page cannot mistake a test license for a real one. Read the id from the signed webhook or from GET /agent/licenses.
 
 **Payload**
 
@@ -90,8 +90,8 @@ A license was issued after a confirmed payment in the checkout screen. In demo/t
 |---|---|---|---|
 | `source` | string |  | Always platform-embed. |
 | `type` | string |  | license.created. |
-| `license_id` | string (uuid) \| null |  | The license. null in demo/test mode. |
-| `test` | boolean |  | Present and true only in demo/test mode: nothing was paid or issued. |
+| `license_id` | string (uuid) \| null |  | The license. null in demo/test mode, even though a TEST license was written: its id is in the license.created webhook and in GET /agent/licenses. |
+| `test` | boolean |  | Present and true only in demo/test mode: nothing was paid, and the license written is a TEST one, never valid. |
 
 ```json
 { "source": "platform-embed", "type": "license.created", "license_id": "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b" }
